@@ -1,5 +1,11 @@
 Described here is some infos regarding the testing of the solidity contracts.
 
+## IonLink
+
+## IonLock
+
+## Sodium
+
 ## Hashed Timelock Contract
 
 Example:
