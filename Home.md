@@ -31,4 +31,4 @@ Double-spending is prevented as long as the following constraints are enforced:
 
 ## [Plasma PoC](plasma-poc)
 
-## [Contract Testing](Contract Testing)
+## [Testing](Testing)
