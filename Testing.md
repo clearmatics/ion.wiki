@@ -47,6 +47,10 @@ Example:
 6. Charlie has the original data that was used to produce the hash (called a pre-image), so Charlie can use it to finalize his payment and fully receive the payment from Bob. By doing so, Charlie necessarily makes the pre-image available to Bob.
 7. Bob uses the pre-image to finalize his payment from Alice
 
+#### Elliptic Curve Locks
+
+As with the hash pre-image reveal, except the secret is the discrete logarithm of a curve point.
+
 ### Third-Party Escrow
 
 Basically completely inappropriate for Ion.
