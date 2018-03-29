@@ -82,12 +82,15 @@ The Authorise Contract is a contract which can perform arbitrary verification of
 If the Authorise Contract validates a majority of signatures, the signer addresses must be included in the contract, to modify the members the Authorise Contract must be changed. The AuthoriseContractCodeHash is used to verify the contract has the correct code, again this is necessary for the state to be relayed to another chain.
 ## Implementation
 The implementation is easiest done incrementally and some bits can be done in parallel, where things that are linked together should probably be done by the same person or the data that either side needs to handle should be specified first:
+
 Chunk 1:
  * Lithium, merkle tree builder from items (go)
  * Sodium, merkle tree validator (solidity)
+
 Chunk 2:
  * Beryllium notarise things (go)
  * Sodium verify signatures (solidity)
+
 Chunk 3:
  * Hydrogen, mock interfaces
 ## Related Projects and References
