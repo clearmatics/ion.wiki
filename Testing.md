@@ -2,8 +2,6 @@ Described here is some infos regarding the testing of the solidity contracts.
 
 ### IonLink
 
-### IonLock
-
 ### Sodium
 
 @da
@@ -36,6 +34,10 @@ Two methods of withdrawing from Plasma chain:
 ### Pre-image Reveal Unlocks
 
 #### Hashed Timelock Contract
+
+Currently there are two HTLC implementations:
+ - HTLC.sol
+ - IonLock.sol
 
 Example:
 
