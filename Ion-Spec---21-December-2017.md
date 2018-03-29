@@ -14,6 +14,7 @@ Lithium monitors the source chain and compiles events into a merkle tree for eac
 Beryllium verifies the merkle trees produced by Lithium, it then relays the merkle roots for each block to the Sodium contact on upstream block chains.
 Sodium can be used by smart contracts to verify merkle proofs, it can only be updated with new merkle roots if they have been verified by Hydrogen to have been notarised by Beryllium.
 Hydrogen is a distributed Authority DAO, with approval from the authority it can be cloned from its starting chain onto other chains, it is used to verify instructions and updates are authentic.
+
       Chain A   |    Off-Chain       |   Chain B
      ________   |    ____     ____   |    ____     ___
     /        \  |   /    \   /    \  |   /    \   /   \
