@@ -8,3 +8,8 @@ Flow of the code is as follows:
 
 3. Fluoride escrows the funds and releases when Sodium provides correct release proofs
 
+
+## Fluoride
+
+
+
