@@ -29,6 +29,8 @@ Double-spending is prevented as long as the following constraints are enforced:
  * The verifier nodes keep a list of all current balances
  * Payments within a block never exceed their available balance
 
+## [Background](background)
+
 ## [Plasma PoC](plasma-poc)
 
 ## [Testing](Testing)
