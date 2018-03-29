@@ -8,6 +8,8 @@ The Ion constellation is composed of the following elements:
  * **Beryllium**: Off-chain merkle-root notary and relay
  * **Sodium**: On-chain merkle-proof validator
  * **Hydrogen**: Multi-chain Authority DAO
+
+
 Lithium monitors the source chain and compiles events into a merkle tree for each block, it can be queried to provide a merkle proof for any event or the merkle root for any block.
 Beryllium verifies the merkle trees produced by Lithium, it then relays the merkle roots for each block to the Sodium contact on upstream block chains.
 Sodium can be used by smart contracts to verify merkle proofs, it can only be updated with new merkle roots if they have been verified by Hydrogen to have been notarised by Beryllium.
