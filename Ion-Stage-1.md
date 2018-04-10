@@ -32,7 +32,7 @@ The final goal of these operations is:
 
 ***
 
-**Smart Contract on-chain `IonLock` tha uses `IonLink` to verify proof**
+**Smart Contract on-chain `IonLock` that uses `IonLink` to verify proof**
 
 11) B withdraws from IonLockA
 12) A withdraws from IonLockB
