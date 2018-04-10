@@ -10,7 +10,8 @@ Describes the [ERC20 Token standard](https://theethereum.wiki/w/index.php/ERC20_
 
 ## [ERC223Compatible.sol](../../blob/default-branch/contracts/ERC223Compatible.sol) interface
 
-Describes the `ERC223ReceivingContract` interface, defines how `tokenFallback(address _from, uint _value, bytes _data)` should look in order to implement contracts that are able to receive tokens.
+Describes the `ERC223ReceivingContract` interface.
+The `ERC223ReceivingContract`  defines how `tokenFallback(address _from, uint _value, bytes _data)` should look in order to implement contracts that are able to receive tokens.
 
 ## [Helpers.sol](../../blob/default-branch/contracts/Helpers.sol) ?not used?
 
@@ -18,15 +19,15 @@ Describes the `ERC223ReceivingContract` interface, defines how `tokenFallback(ad
 
 ## [IonCompatible.sol](../../blob/default-branch/contracts/IonCompatible.sol) interface
 
-Implements `IonLinkInterface` and `IonCompatible`.
-`IonCompatible` implements multiple events to be triggered  in order for Lithium to catch them.
-`IonLinkInterface` interface
+Describes `IonLinkInterface` and `IonCompatible`.
+`IonCompatible` describes interface for multiple events to be triggered  in order for Lithium (externally) to catch them.
+`IonLinkInterface` interface (describing the verify function).
 
 ## [IonLink.sol](../../blob/default-branch/contracts/IonLink.sol)
 
+Implementation of the `IonLinkInterface`.
 Maintains latest merkle root to be verified against a proof given to the withdraw function in ERC223.
-`function Update( uint256 _new_block_root )`
-`function Verify( uint256 block_id, uint256 leaf_hash, uint256[] proof )`
+It is made of two functions: `Update( uint256 _new_block_root )` which updates the latest merkle root, and `Verify( uint256 block_id, uint256 leaf_hash, uint256[] proof )` which verifies is a proof and leaf given correspond to a merkle tree root submitted at the block id given.
 
 ## [IonLock.sol](../../blob/default-branch/contracts/IonLock.sol)
 
