@@ -9,19 +9,19 @@ The description of the smart contracts used on the Ion Stage 1 walkthrough can b
 ## Simple walkthrough
 
 The final goal of these operations is:
-> A pays to B in Token A.
-> B pays to A in Token B.
+> A pays to B in Token X.
+> B pays to A in Token Y.
 
 ***
 
 **Smart Contract on-chain `Token` and `IonLock`**
 
-1) Token A is minted
-2) Token A is transfered to A
-3) Token B is minted
-4) Token B is transfered to B
-5) Token A is transfered from A to IonLockA
-6) Token B is transfered from B to IonLockB
+1) Token X is minted
+2) Token X is transfered to A
+3) Token Y is minted
+4) Token Y is transfered to B
+5) Token X is transfered from A to IonLockA
+6) Token Y is transfered from B to IonLockB
 
 ***
 
@@ -36,8 +36,8 @@ The final goal of these operations is:
 
 **Smart Contract on-chain `IonLock` that uses `IonLink` to verify proof**
 
-11) B withdraws from IonLockA
-12) A withdraws from IonLockB
+11) B withdraws Token X from IonLockA
+12) A withdraws Token Y from IonLockB
 
 ### Steps descriptio
 
