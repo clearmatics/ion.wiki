@@ -1,3 +1,5 @@
+Ion Lock walkthrough Smart Contracts used.
+
 ## [ECVerify.sol](../../blob/default-branch/contracts/ERC223Compatible.sol) library
 
 A safer `ecrecovery(bytes32 hash, bytes sig)` implementation.
