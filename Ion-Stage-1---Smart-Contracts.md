@@ -13,10 +13,6 @@ Describes the [ERC20 Token standard](https://theethereum.wiki/w/index.php/ERC20_
 Describes the `ERC223ReceivingContract` interface.
 The `ERC223ReceivingContract`  defines how `tokenFallback(address _from, uint _value, bytes _data)` should look in order to implement contracts that are able to receive tokens.
 
-## [Helpers.sol](../../blob/default-branch/contracts/Helpers.sol) ?not used?
-
-`keccak()` implementation... not used
-
 ## [IonCompatible.sol](../../blob/default-branch/contracts/IonCompatible.sol) interface
 
 Describes `IonLinkInterface` and `IonCompatible`.
