@@ -25,8 +25,8 @@ The final goal of these operations is:
 
 **Excuted by a middleware off-chain that submits to `IonLink` on-chain smart contract**
 
-7)  Merkle Tree is created with a leaf Merkle_A `H( to_B, token_address, ionlock_address,value)`
-8)  Merkle Tree is created with a leaf Merkle_B `H( to_A, token_address, ionlock_address,value)`
+7)  Merkle Tree is created with a leaf Merkle_A `H( to_B, token_address, ionlock_address,value)` **note: hashes address of B**
+8)  Merkle Tree is created with a leaf Merkle_B `H( to_A, token_address, ionlock_address,value)` **note: hashes address of B**
 9) A submits Merkle_A to IonLinkA
 10) B submits Merkle_B to IonLinkB
 
