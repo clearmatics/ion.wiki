@@ -39,7 +39,7 @@ The final goal of these operations is:
 11) B withdraws Token X from IonLockA
 12) A withdraws Token Y from IonLockB
 
-### Steps descriptio
+### Steps description
 
 * **Step 1 to 6** both parties transfer Tokens to the IonLock smart contract. The payments are considered locked at this point, it is not possible to withdraw the payment unless the respective IonLink is updated.
 * **Step 7 to 10** update on-chain maintained merkle root. After IonLock emiting events that are caught by a middleware service, the service is responsible for updating the on-chain IonLink contract with the latest merkle root. The middleware maintains a merkle tree with a set of transactions that can be withdrawn. 
