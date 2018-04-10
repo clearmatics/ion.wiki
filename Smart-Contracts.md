@@ -25,27 +25,28 @@ Describes `IonLinkInterface` and `IonCompatible`.
 
 ## [IonLink.sol](../../blob/default-branch/contracts/IonLink.sol)
 
-Implementation of the `IonLinkInterface`.
+Implements `IonLinkInterface`.
 Maintains latest merkle root to be verified against a proof given to the withdraw function in ERC223.
 It is made of two functions: `Update( uint256 _new_block_root )` which updates the latest merkle root, and `Verify( uint256 block_id, uint256 leaf_hash, uint256[] proof )` which verifies is a proof and leaf given correspond to a merkle tree root submitted at the block id given.
 
 ## [IonLock.sol](../../blob/default-branch/contracts/IonLock.sol)
 
-Implements `ERC223ReceivingContract`
-Allows withdraws through `Withdraw( uint256 _value, bytes32 _ref, uint256 _block_id, uint256[] _proof )`
+Implements `ERC223ReceivingContract`.
+Allows withdraws through `Withdraw( uint256 _value, bytes32 _ref, uint256 _block_id, uint256[] _proof )`. When a withdraw is made the the proof given is verified against IonLink.
 
 ## [Merkle.sol](../../blob/default-branch/contracts/Merkle.sol)
 
-Implements Merkle utils
+Implements Merkle utils for verification of root and proofs validity. 
 
 ## [migrations.sol](../../blob/default-branch/contracts/migrations.sol) 
 
-Truffle stuff
+Truffle utility file.
 
 ## [SafeMath.sol](../../blob/default-branch/contracts/SafeMath.sol) 
 
-Math helper
+Classic implementation of math utils to avoid overflows and other problems.
 
 ## [Token.sol](../../blob/default-branch/contracts/Token.sol) 
 
-Implements ERC223 token. Like USC Token
+Implements ERC223. 
+(ERCC223 Standard)[https://github.com/ethereum/EIPs/issues/223] token implementation similar to the one used on the USC Token.
