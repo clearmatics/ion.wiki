@@ -129,9 +129,9 @@ The maturity of the product should be at a stage where we understand what a viab
   - 1 Business analyst
 
 
-### Fourth checkpoint (September - November)
-
+### Fourth checkpoint (September - November 2018)
 #### Description
+Following the previous increment the generic viable solution should have been modified to a specific use case with potential clients.
 
 #### Goals
   - Start thinking about production (what new problems it brings for our specific solution)
@@ -154,9 +154,9 @@ The maturity of the product should be at a stage where we understand what a viab
   - 1 QA Tester
   - 1 Business analyst (full time, requirements need to be determined before next phase)
 
-### Fifth checkpoint (November - February)
-
+### Fifth checkpoint (November 2018 - February 2019)
 #### Description
+
 
 #### Goals
   - Follow good practices during development (hopefully they are in place by this time)
@@ -174,9 +174,9 @@ The maturity of the product should be at a stage where we understand what a viab
   - 1 QA Tester
   - 1 Business analyst 
 
-### Sixth checkpoint (February - April)
-
+### Sixth checkpoint (February - April 2019)
 #### Description
+A
 
 #### Goals
   - Ship to clients
@@ -186,7 +186,7 @@ The maturity of the product should be at a stage where we understand what a viab
   * Packaging of solution
   * Presentation of solution to friendly clients
 
-  * Open Source and comunity
+  * Open Source and community
     - Nothing specific (too much involvement will be more noise than help)
 
 #### Resources
