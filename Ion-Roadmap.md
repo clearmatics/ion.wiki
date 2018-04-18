@@ -157,7 +157,6 @@ Following the previous increment the generic viable solution should have been mo
 ### Fifth checkpoint (November 2018 - February 2019)
 #### Description
 
-
 #### Goals
   - Follow good practices during development (hopefully they are in place by this time)
   - Manage output of production (post its on walls to follow progress)
@@ -166,8 +165,9 @@ Following the previous increment the generic viable solution should have been mo
   * Implementation of interoperability solution
   * Implementation of test suite
 
-  * Open Source and comunity
+  * Open Source and community
     - Nothing specific (too much involvement will be more noise than help)
+
 #### Resources
   - 3 Developers / Technical researchers
   - 1 UI (demo builder)
