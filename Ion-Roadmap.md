@@ -18,7 +18,7 @@
 
 ## Design of the Solution
 
-* There are 2 distinct approaches that allow value/state to be synchronously transferred between two separate blockchains
+* There are 2 distinct approaches that allow value/state to be synchronously transferred between two separate blockchains:
   - 2nd layer applications: developing and deploying smart contracts
   - Protocol level: potentially requiring modification to consensus mechanism and the DCN
 
