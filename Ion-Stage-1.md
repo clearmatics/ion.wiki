@@ -4,7 +4,7 @@ The main goal of this implementation is to explore one possible way of executing
 
 The description of the smart contracts used on the Ion Stage 1 walkthrough can be found [here](https://github.com/clearmatics/ion/wiki/Ion-Stage-1---Smart-Contracts).
 
-![Ion Diagram](IonDiagram.svg)
+[[IonDiagram.png]]
 
 ## Simple walkthrough
 
