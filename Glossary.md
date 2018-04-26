@@ -1,1 +1,0 @@
-DAO - Distributed Application Organisation

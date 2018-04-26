@@ -4,7 +4,7 @@ Ion (Inter-operability network) is the operability framework for Photon. Current
 
 ## Ion Vision
 
-The core functionality of Ion is to perform cross-chain transactions of either base ccy, such as ETH or BTC, or tokens. Currently Ion is solution agnostic though a plasma based PoC is in development.
+The core functionality of Ion is to perform cross-chain transactions of either base ccy, such as ETH or BTC, or tokens. Currently Ion is solution agnostic though the goal is towards supporting financial services requirements.
 
 ### Desirable properties:
 
@@ -28,9 +28,3 @@ Double-spending is prevented as long as the following constraints are enforced:
  * Blocks are applied sequentially
  * The verifier nodes keep a list of all current balances
  * Payments within a block never exceed their available balance
-
-## [Background](background)
-
-## [Plasma PoC](plasma-poc)
-
-## [Testing](Testing)

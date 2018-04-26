@@ -1,11 +1,3 @@
-Described here is some infos regarding the testing of the solidity contracts.
-
-### IonLink
-
-### Sodium
-
-### [Fluoride](fluoride)
-
 ## Locking Patterns
 
 There are degrees of trustlessness:
