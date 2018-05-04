@@ -45,4 +45,4 @@ Classic implementation of math utils to avoid overflows and other problems.
 ## [Token.sol](../../blob/default-branch/contracts/Token.sol) 
 
 Implements ERC223. 
-(ERCC223 Standard)[https://github.com/ethereum/EIPs/issues/223] token implementation similar to the one used on the USC Token.
+(ERCC223 Standard)[https://github.com/ethereum/EIPs/issues/223] token implementation similar to the one used on the Asset Token.
