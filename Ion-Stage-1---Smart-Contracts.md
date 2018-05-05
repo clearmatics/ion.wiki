@@ -6,7 +6,7 @@ A safer `ecrecovery(bytes32 hash, bytes sig)` implementation.
 
 ## [ERC223.sol](../../blob/default-branch/contracts/ERC223.sol) interface
 
-Describes the [ERC20 Token standard](https://theethereum.wiki/w/index.php/ERC20_Token_Standard).
+Describes the [ERC223 Token standard](https://github.com/ethereum/EIPs/issues/223).
 
 ## [ERC223Compatible.sol](../../blob/default-branch/contracts/ERC223Compatible.sol) interface
 
