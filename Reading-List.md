@@ -9,7 +9,12 @@
 # Trustless
 - [BTCRelay](https://github.com/ethereum/btcrelay)
 - [Peggy](https://github.com/cosmos/peggy/tree/master/spec##overview-of-the-design-and-its-components)
+- [Polkadot](https://polkadot.network/)
+- [Cosmos](https://cosmos.network/) from Tendermint
+- [State Channels](http://www.jeffcoleman.ca/state-channels/)
+- [Hashed Timelock Contracts](https://en.bitcoin.it/wiki/Hashed_Timelock_Contracts)
 
 ### Plasma
+- [Plasma](https://plasma.io/) and [Plasma Cash](https://ethresear.ch/t/plasma-cash-plasma-with-much-less-per-user-data-checking/1298)
 - [Plasma MVP](https://github.com/omisego/plasma-mvp)
 - [BankEX PlasmaETHExchange](https://github.com/BankEx/PlasmaETHexchange)
