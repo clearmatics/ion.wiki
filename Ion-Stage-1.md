@@ -15,6 +15,8 @@ Lithium is used as the event relay illustrated below. Lithium acts as a one-way 
 
 Lithium is a standalone service that connects to two blockchains. Each Lithium instance will listen to the IonLock `IonTransfer` event on one chain, pack each event into a piece of data (leaf) and create a merkle tree out of all the leaves captured. This maintains a tree of transactions and each leaf can be verified via merkle proofs. The root of the merkle tree is then submitted to the opposite chain's IonLink where this root will be used to validate withdrawals.
 
+To validate withdrawals we make a query to our Lithium service with the leaf we are verifying and it returns us a relevant path to prove it's existence in the merkle root. This is then submitted with other metadata pertaining to the withdrawal to IonLock during the withdrawal to verify whether the sender can withdraw.
+
 For full functionality, two Lithium instances must be used to connect chain A to chain B and vice versa.
 
 [[IonDiagram.png]]
