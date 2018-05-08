@@ -1,8 +1,21 @@
 Ion Stage 1 is the implementation of simplest mechanism for cross chain payments. That means that this stage is not expected to avoid attacks or to work beyond the _happy path_ described as a simple walkthrough.
 
-The main goal of this implementation is to explore one possible way of executing cross chain payments, there are other methods that can achieve this goal.  
+The main goal of this implementation is to explore one possible way of executing cross chain payments, there are other methods that can achieve this goal.
+
+There are 3 main components to the Ion Stage 1 stack:
+* IonLock
+* IonLink
+* Lithium
+
+An ERC-223 Token contract is also necessary for swaps as we currently only support swaps of ERC-223 
 
 The description of the smart contracts used on the Ion Stage 1 walkthrough can be found [here](https://github.com/clearmatics/ion/wiki/Ion-Stage-1---Smart-Contracts).
+
+Lithium is used as the event relay illustrated below. Lithium acts as a one-way listener of events on one chain, creates a merkle tree of them and submits merkle roots to the secondary chain.
+
+Lithium is a standalone service that connects to two blockchains. Each Lithium instance will listen to the IonLock `IonTransfer` event on one chain, pack each event into a piece of data (leaf) and create a merkle tree out of all the leaves captured. This maintains a tree of transactions and each leaf can be verified via merkle proofs. The root of the merkle tree is then submitted to the opposite chain's IonLink where this root will be used to validate withdrawals.
+
+For full functionality, two Lithium instances must be used to connect chain A to chain B and vice versa.
 
 [[IonDiagram.png]]
 
