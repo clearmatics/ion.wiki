@@ -1,30 +1,9 @@
-Welcome to the ion wiki!
+Welcome to the Ion wiki!
 
-Ion (Inter-operability network) is the operability framework for Photon. Currently in its development phase a number of solutions are being investigated.
+Ion (Inter-operability network) is an inter-operability framework currently designed for the EVM. Currently in its development phase a number of solutions are being investigated.
 
-## Ion Vision
+Our current project, [Ion Stage 1](https://github.com/clearmatics/ion/wiki/Ion-Stage-1) is still ongoing and provides a proof of concept of a working atomic swap of ERC-223 Tokens across two separate Ethereum blockchains.
 
-The core functionality of Ion is to perform cross-chain transactions of either base ccy, such as ETH or BTC, or tokens. Currently Ion is solution agnostic though the goal is towards supporting financial services requirements.
+# Ion Vision
 
-### Desirable properties:
-
- * There is no window where it is possible to double-spend, e.g. waiting for 3 confirmations
- * Each transaction accepted into a block is finalised, it can never be revoked.
- * It is the duty of the receiver to verify that no message is acted upon twice
- * Altering the content of a merkle root would allow malicous events to be triggered and funds to be withdrawn
-   because the on-chain contracts and other systems rely on the merkle root being the single source of authority.
-
-Threat model:
-
- * One or more witnesses are malicious
- * All witnesses are malicious
-
-
-Double-spending is prevented as long as the following constraints are enforced:
-
- * The transaction signature is only valid for one block
- * A transaction reference may only occur once on a block
- * Only the owner of the `from` address can update a payment by providing a new signature
- * Blocks are applied sequentially
- * The verifier nodes keep a list of all current balances
- * Payments within a block never exceed their available balance
+The goal for Ion is to perform a transfer of value transaction across different turing-complete blockchains. Our intended roadmap for this project can be found [here](https://github.com/clearmatics/ion/wiki/Ion-Roadmap). This outlines our initial trajectory for development but it may change as the project matures. Please feel free to contribute to any aspect of the project in any way.
