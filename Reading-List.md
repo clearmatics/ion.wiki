@@ -8,6 +8,7 @@
 
 # Trustless
 - [BTCRelay](https://github.com/ethereum/btcrelay)
+- [Peggy](https://github.com/cosmos/peggy/tree/master/spec##overview-of-the-design-and-its-components)
 
 ### Plasma
 - [Plasma MVP](https://github.com/omisego/plasma-mvp)
