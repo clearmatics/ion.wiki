@@ -6,4 +6,4 @@ Our current project, [Ion Stage 1](https://github.com/clearmatics/ion/wiki/Ion-S
 
 # Ion Vision
 
-The goal for Ion is to perform a transfer of value transaction across different turing-complete blockchains. Our intended roadmap for this project can be found [here](https://github.com/clearmatics/ion/wiki/Ion-Roadmap). This outlines our initial trajectory for development but it may change as the project matures. Please feel free to contribute to any aspect of the project in any way.
+The goal for Ion is to perform a transfer of value transaction across different turing-complete blockchains. Please feel free to contribute to any aspect of the project in any way.
