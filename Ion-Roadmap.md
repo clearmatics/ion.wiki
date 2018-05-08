@@ -2,8 +2,8 @@
 
 ## Interoperability research
 
-* [State Channels](https://en.bitcoin.it/wiki/Hashed_Timelock_Contracts)
-* [Hashed Timelock Contracts](http://www.jeffcoleman.ca/state-channels/)
+* [State Channels](http://www.jeffcoleman.ca/state-channels/)
+* [Hashed Timelock Contracts](https://en.bitcoin.it/wiki/Hashed_Timelock_Contracts)
 * [Plasma](https://plasma.io/) and [Plasma Cash](https://ethresear.ch/t/plasma-cash-plasma-with-much-less-per-user-data-checking/1298)
 * [Polkadot](https://polkadot.network/)
 * [Cosmos](https://cosmos.network/) from Tendermint
