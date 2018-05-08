@@ -42,7 +42,7 @@ Describes `IonLinkInterface` and `IonCompatible`.
 `IonLinkInterface` interface (describing the verify function).
 
 
-## [Merkle.sol](../../blob/default-branch/contracts/Merkle.sol)
+## [Merkle.sol](../../blob/default-branch/contracts/Merkle.sol) library
 
 Implements Merkle utils for verification of root and proofs validity. 
 
