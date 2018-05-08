@@ -59,3 +59,8 @@ The final goal of these operations is:
 * **Step 1 to 6** both parties transfer Tokens to the IonLock smart contract. The payments are considered locked at this point, it is not possible to withdraw the payment unless the respective IonLink is updated.
 * **Step 7 to 10** update on-chain maintained merkle root. After IonLock emiting events that are caught by a middleware service, the service is responsible for updating the on-chain IonLink contract with the latest merkle root. The middleware maintains a merkle tree with a set of transactions that can be withdrawn. 
 * **Step 11 to 12** withdraw funds from the opposite party IonLock contract. The IonLock contract only allows for withdraw if the opposite party has transfered funds, and if funds have been transfered to the original IonLock, the latter is verified through the state of the IonLink smart contract.
+
+# Vulnerabilities
+
+- The trusted nature of our event relay intermediary means that any roots that IonLink receives are trusted. This means malicious roots could be created and issued to IonLink compromising the verification layer.
+- The lack of reversion means that a single party could escrow their funds in anticipation of their counterparty doing the same. In the case where the counterparty decides not to engage in the transaction after the initiator has escrowed, there is no method via which funds can be returned. The solution for this lies in providing a timeout for a deposit but state-syncing of chains and finality becomes an issue i.e. if both parties escrow and withdrawing becomes possible, one malicious party could both refund on one chain and withdraw on the other before the refund state change updates the other chain leaving one party out of funds.
