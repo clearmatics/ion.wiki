@@ -1,9 +1,14 @@
 
-
+# Trusted Relays
 - [Cryptobridge contracts](https://github.com/GridPlus/cryptobridge-contracts)
 - [Bridging EVM Networks](https://blog.gridplus.io/efficiently-bridging-evm-blockchains-8421504e9ced)
 - [Trusted Relay Networks](https://blog.gridplus.io/introducing-trusted-relay-networks-6c168f72a6f6)
 - [More Trust Relay Networks](https://gridplus.io/assets/TrustedRelayerNetwork.pdf)
+
+
+# Trustless
 - [BTCRelay](https://github.com/ethereum/btcrelay)
+
+### Plasma
 - [Plasma MVP](https://github.com/omisego/plasma-mvp)
 - [BankEX PlasmaETHExchange](https://github.com/BankEx/PlasmaETHexchange)
