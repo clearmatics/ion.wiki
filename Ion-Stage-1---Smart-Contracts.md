@@ -3,6 +3,8 @@ Ion Lock walkthrough Smart Contracts used.
 # Core
 The contracts below are the two main contracts being interacted with.
 
+[[images/tate_machine_ion_stage_1.png]]
+
 ## [IonLink.sol](../../blob/default-branch/contracts/IonLink.sol)
 
 Implements `IonLinkInterface`.
