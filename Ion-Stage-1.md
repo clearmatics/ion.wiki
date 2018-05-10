@@ -19,7 +19,7 @@ To validate withdrawals we make a query to our Lithium service with the leaf we 
 
 For full functionality, two Lithium instances must be used to connect chain A to chain B and vice versa.
 
-[[IonDiagram.png]]
+[[images/IonDiagram.png]]
 
 ## Simple walkthrough
 
