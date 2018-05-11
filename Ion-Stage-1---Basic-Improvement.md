@@ -32,7 +32,7 @@ This forces this behaviour:
 
 ### Proposed improvement 2
 
-[[images/images/state_machine_ion_stage_1_improvement2.png]]
+[[images/state_machine_ion_stage_1_improvement2.png]]
 
 1) Alice deposits with H(Ref) where she decides the secret reference
 2) Bob witnesses this deposit and deposits using the same H(Ref)
