@@ -18,7 +18,7 @@ Allows for a bad behaviour of this kind:
 
 ### Proposed improvement
 
-[[images/state_machine_ion_stage_1.png]]
+[[images/state_machine_ion_stage_1_improvement.png]]
 
 This forces this behaviour:
 
