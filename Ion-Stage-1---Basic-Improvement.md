@@ -16,7 +16,7 @@ Allows for a bad behaviour of this kind:
 2) Bob does not deposit
 3) Bob uses the Ref submited by Alice to withdraw the funds
 
-### Proposed improvement
+### Proposed improvement 1
 
 [[images/state_machine_ion_stage_1_improvement.png]]
 
@@ -29,3 +29,12 @@ This forces this behaviour:
 5) Alice withdraws (using RefA and RefB)
 6) Bob now knows RefA because Alice had to input it to the public chain (even if she did not share it with Bob directly)
 7) Bob withdraws
+
+### Proposed improvement 2
+
+[[images/images/state_machine_ion_stage_1_improvement2.png]]
+
+1) Alice deposits with H(Ref) where she decides the secret reference
+2) Bob witnesses this deposit and deposits using the same H(Ref)
+3) Alice withdraws from Bob's chain using the pre-image that only she knows
+4) Bob witnesses this deposit and extracts the pre-image for use in his withdrawal
