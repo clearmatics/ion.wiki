@@ -68,6 +68,8 @@ Neither Bob or Alice need to actually make the deposit to be able to generate th
 
 The immediate reaction to this is to make it that the proof of the deposit is submitted by the other party of the trade. This solution also fails, because there isn't any incentive for a party to allow the other to withdraw, once they have withdrawn the funds (e.g. once Alice submits Bob's proof of deposit, allowing Bob to withdraw, there isn't any reason forcing Bob to allow Alice to withdraw).
 
+Another clear issue is that they can refund themselves, even if the other chain has been locked. Meaning that one of the parties would just need to be waiting for one of the chains to be locked, in order to refund, and after that calmly withdraw the funds.
+
 
 #### Refundable Hash-Lock
 
