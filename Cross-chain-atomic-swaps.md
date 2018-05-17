@@ -105,8 +105,10 @@ To achieve the desired autonomous nature of an atomic swap, we propose a consens
 
 ## Consensus Protocol
 
-Finality 
+Finality of state is the driver of interaction between parties. By attacking the problem at it's heart, we can attempt to mitigate the issue of dual intention by malicious parties. Similarly to the V-chain solution, we require a verification of state to attest to the truthiness of any state transition and this layer is already achieved within each chain by their consensus protocol. There may exist a method to modify this protocol to be able to allow the finality of each individual chain to be also dependent on external state in a verifiable way.
+
+To achieve the simplicity of traditional state transitions on a blockchain to facilitate a cross-chain atomic swap, we propose a modification of the consensus layer of interoperating blockchains to enable verifiable external state-dependent transactions.
 
 ## P2P Layer
 
-This solution seems the most attractive to me currently. Due to the nature of the space, most interoperability is in the realm of interoperating between two different blockchain systems. We have a different but quite special case. Since our primary goal will be to interoperate between two Ethereum blockchains, modifying the P2P layer could open up a possibility where discoverability of nodes on a different network would allow direct interoperation between blockchains. Since it would be part of the Ethereum protocol, it would also be backed by consensus and removes the extra issue of achieving finality for third party intermediaries.aa1`2
+This solution seems the most attractive to me currently. Due to the nature of the space, most interoperability is in the realm of interoperating between two different blockchain systems. We have a different but quite special case. Since our primary goal will be to interoperate between two Ethereum blockchains, modifying the P2P layer could open up a possibility where discoverability of nodes on a different network would allow direct interoperation between blockchains. Since it would be part of the Ethereum protocol, it would also be backed by consensus and removes the extra issue of achieving finality for third party intermediaries.
