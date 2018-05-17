@@ -60,7 +60,7 @@ Happy path:
 4) Bob withdraws
 4) Alice withdraws
  
-[[images/forge_proof_draw_io.png]]
+[[images/forged_proof_draw_io.png]]
 
 #### Why it fails
 
