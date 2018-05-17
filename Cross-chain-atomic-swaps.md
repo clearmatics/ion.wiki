@@ -58,7 +58,7 @@ Hash-time lock contracts aim to solve the issues present in step lock contracts.
 
 ### State Channels
 
-The below has been proved not to work.
+The below has been proved not to work due to withholding attacks.
 
 The state channel solution provides a characteristic that is unique to other solutions. Refunding has been a major issue due to the possible reversion of state. Participants could express intent to trade by depositing funds but allowing refunds enables this commitment to be reversed leaving one participant out of money if the other decided to act maliciously. There is no way to guarantee that the state on one chain remains in the state that it was reported to be regardless of the mechanism by which this state is transmitted across chains. Adding other possible state transitions makes this problem more complicated as the synchronisation of state between chains and performing actions based on this state (which requires that the previous state is final) whilst also providing a facility to revert undermines the finality that each chain needs to securely transact.
 
