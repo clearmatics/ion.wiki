@@ -70,3 +70,5 @@ If Alice attempts to withdraw by supplying _WithdrawRef_ required, she cannot si
 This set up means that neither party can exploit the other in the traditional manner. However a transaction withholding attack by either party compromises the otherwise secret information:
 * If both parties deposit and Alice attempts a withdrawal with _WithdrawRef_, this transaction is included in the TxPool. Bob can then scour the transaction pool, extract _WithdrawRef_, issue a withdrawal from chain A and a refund from chain B by attempting to hold back Alice's withdrawal. He can do this if he happens to be the miner of the next block and choose which transactions to include or if he floods the network with higher gas-paid transactions to attempt to encourage other miners to exclude Alice's transaction.
 * If both parties deposit and Bob attempts a refund with _RefundRef_, this transaction is included in the TxPool and a similar attack as above is carried out.
+
+This proves that finality must be somehow governed by an external third-party source as any on-chain mechanism to exchange proofs ultimately results in the vulnerability described above.
