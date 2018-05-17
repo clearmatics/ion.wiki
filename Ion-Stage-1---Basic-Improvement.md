@@ -48,3 +48,22 @@ The only caveat is that we cannot refund.
 ---
 
 ### Failed solutions
+
+#### Forged Proof
+
+Happy path:
+
+1) Alice deposits
+2) Bob Deposits
+3) Bob sends signed proof of deposit to Escrow Contract on Chain A, blocking Alice from refunding
+4) Alice sends signed proof of deposit to Escrow Contract on Chain B, blocking Bob from refunding
+4) Bob withdraws
+4) Alice withdraws
+ 
+[[images/forge_proof_draw_io.png]]
+
+#### Why it fails
+
+Neither Bob or Alice need to actually make the deposit to be able to generate the proof of that deposit.
+
+The immediate reaction to this is to make it that the proof of the deposit is submitted by the other party of the trade. This solution also fails, because there isn't any incentive for a party to allow the other to withdraw, once they have withdrawn the funds (e.g. once Alice submits Bob's proof of deposit, allowing Bob to withdraw, there isn't any reason forcing Bob to allow Alice to withdraw).
