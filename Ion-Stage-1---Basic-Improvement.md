@@ -42,3 +42,8 @@ This forces this behaviour:
 This solution is asymmetrical in that there must be an initiator and the sequence of events proceed in a very specific order. However it prevents the need for multiple checks and does not require trusted relayer of state. This simple solution reduces the number of required verifications in the form of signatures and secrets whilst maintaining the integrity of the atomic swap.
 
 The only caveat is that we cannot refund.
+
+
+---
+
+===
