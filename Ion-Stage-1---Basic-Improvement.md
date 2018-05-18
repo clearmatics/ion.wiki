@@ -4,7 +4,7 @@ Although initially the basic mechanism seemed sound, we quickly realized that it
 
 **Note**: This does not intend to solve the *refund problem*. It is assumed that both participants will make the initial deposit.
 
-### Current solution
+## Current solution
 
 After some discussion it was noticed that the current solution based on this state machine:
 
@@ -16,7 +16,7 @@ Allows for a bad behaviour of this kind:
 2) Bob does not deposit
 3) Bob uses the Ref submited by Alice to withdraw the funds
 
-### Proposed improvement 1
+## Proposed improvement 1
 
 [[images/state_machine_ion_stage_1_improvement.png]]
 
@@ -30,7 +30,7 @@ This forces this behaviour:
 6) Bob now knows RefA because Alice had to input it to the public chain (even if she did not share it with Bob directly)
 7) Bob withdraws
 
-### Proposed improvement 2
+## Proposed improvement 2
 
 [[images/state_machine_ion_stage_1_improvement2.png]]
 
@@ -43,13 +43,9 @@ This solution is asymmetrical in that there must be an initiator and the sequenc
 
 The only caveat is that we cannot refund.
 
+## Failed solutions
 
----
----
-
-### Failed solutions
-
-#### Forged Proof
+### Forged Proof
 
 Happy path:
 
@@ -59,10 +55,10 @@ Happy path:
 4) Alice sends signed proof of deposit to Escrow Contract on Chain B, blocking Bob from refunding
 4) Bob withdraws
 4) Alice withdraws
- 
+
 [[images/forged_proof_draw_io.png]]
 
-#### Why it fails
+***Why it fails***
 
 Neither Bob or Alice need to actually make the deposit to be able to generate the proof of that deposit.
 
@@ -71,8 +67,7 @@ The immediate reaction to this is to make it that the proof of the deposit is su
 Another clear issue is that they can refund themselves, even if the other chain has been locked. Meaning that one of the parties would just need to be waiting for one of the chains to be locked, in order to refund, and after that calmly withdraw the funds.
 
 
-#### Refundable Hash-Lock
-
+### Refundable Hash-Lock
 [[images/bidirectional-atomic-swap.png]]
 
 1) Bob selects _RefundRef_
@@ -94,3 +89,41 @@ This set up means that neither party can exploit the other in the traditional ma
 * If both parties deposit and Bob attempts a refund with _RefundRef_, this transaction is included in the TxPool and a similar attack as above is carried out.
 
 This proves that finality must be somehow governed by an external third-party source as any on-chain mechanism to exchange proofs ultimately results in the vulnerability described above.
+
+### Bonded Chain Exchange
+[[images/ion_refund_loop.png]]
+
+A bonded chain exchange is shown in the image above. This solution uses a bond and two timers, which
+operate on chain A only, to try to get Alice and Bob to behave.
+
+Starting at the empty position the happy path flow follows:
+
+  * A. Alice proposes a trade agreement i.e. exchange value, timeout length and bond value
+  * B. Bob confirms the trade agreement with his signature
+  * C. Alice republishes the trade agreement on chain B
+  * D. Bob confirms the trade agreement with his signature
+  * E. Alice deposits the agreed value on chain A
+  * F. Bob posts his bond on chain A, locking the deposit of Alice activating the timer T1
+  * G. Bob deposits the agreed value on chain B
+  * H. Bob submits the proof of this transaction on chain A, canceling timer T1 activating timer T2
+  * I. Alice agrees she has seen the deposit on chain B
+  * J. Bob withdraws from chain A
+  * K. Alice withdraws from chain B
+
+This mechanism fixes a number of issues as Alice is always able to refund until Bob posts his bond,
+then once Bob's bond is a timer is started which gives an agreed number of blocks in which Bob can
+submit a proof of his deposit on chain B.
+
+If Bob does not submit a proof within the timeout his bond is made available for Alice to withdraw.
+
+This should give Bob incentive to deposit and provide the proof in an amount of time to which he has
+agreed. Nonetheless Bob may not deposit and just provide a false proof, however to deter Bob from
+doing so Alice must also verify the proof. If Alice verifies the proof the reference to allow Bob to
+withdraw is made public, else the contract reverts to the previous state.
+
+Allowing Alice to verify Bob's proof gives her power to deny even technically valid submissions.
+Thus Alice is left with the ability to eternally lock funds by perpetually denying Bob's
+verification.
+
+So we see that even in this design whereby nobody can defraud anybody completely, it is sufficient
+for Alice to want to cause Bob harm for the mechanism to break down.
