@@ -1,5 +1,3 @@
-# Cross-Chain Atomic Exchange
-
 ## Introduction - ***Every Scenario is Adversarial***
 One of the largest parts of the global financial system are the FX markets. For any blockchain
 financial market infrastructure to be truly useful it will need to allow the exchange of value
