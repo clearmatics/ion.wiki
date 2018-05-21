@@ -158,5 +158,13 @@ mechanism to exchange proofs ultimately results in the vulnerability described a
 ## Conclusion
 Cross-chain atomic swaps present a holy grail in terms of the decentralisation of payments, an
 extremely simple way for two parties to exchange value with as little information swapping as
+<<<<<<< HEAD:cross-chain-article.md
 possible. However finding a solution that is truly atomic presents a number of key problems,
 especially in the transmission of state between the two chains.
+=======
+possible. 
+
+However finding a solution that is truly atomic presents a number of key problems. Clearmatics intends to 
+investigate further the possibility of cross-chain atomic swaps and also the development of incentive
+structures to validate parties actions across separate chains.
+>>>>>>> 0afd3205fd2df943ac1b092a3f11dc0481277f4d:Cross-Chain-Swap-Summary.md
