@@ -14,7 +14,7 @@ I.e. if there are any weaknesses that can be exploited in the mechanism - _they 
 
 Ion stage 1 explored how value could be exchanged atomically across two separate turing-complete
 blockchains. However there were a number of ways in which Alice could cheat Bob. The project was
-based on a one-way exchange and intended to explore its weaknesses.
+based on a one-way exchange and intended to explore its weaknesses. Below we explore other possible angles of approach for atomic exchange of value as an extension of our research from stage 1 but similarly have their own vulnerabilities as explained.
 
 
 ## One-Way Exchange
