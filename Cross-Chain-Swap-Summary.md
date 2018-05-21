@@ -1,4 +1,4 @@
-# Cross-Chain Atomic Swaps
+# Cross-Chain Atomic Exchange
 
 ## Introduction - ***Every Scenario is Adversarial***
 One of the largest parts of the global financial system are the FX markets. For any blockchain
@@ -42,7 +42,7 @@ In order to solve the issues of the one-way exchange many concepts developed wit
 complex mechanisms to allow a party to refund if the other did not behave as desired.
 
 Below are a number of interesting ideas which each highlight a different problem associated with
-cross-chain atomic swaps.
+cross-chain atomic exchange.
 
 ### Ion Forged Proof
 [[images/forged_proof_draw_io.png]]
@@ -109,7 +109,7 @@ for Alice to want to cause Bob harm for the mechanism to break down.
 ### Refundable Hash-Lock
 [[images/bidirectional-atomic-swap.png]]
 
-Refundable hash-lock superficially fulfills the requirements of an atomic swap. We protect each
+Refundable hash-lock superficially fulfills the requirements of an atomic exchange. We protect each
 participant by delegating the responsibility of a secret pre-image to each of them. Once party
 chooses the reference for the refund, the other that of the withdrawal. The holder of the refund
 reference always initiates the trade. This allows them to refund if their counterparty does not
@@ -156,11 +156,11 @@ mechanism to exchange proofs ultimately results in the vulnerability described a
 
 
 ## Conclusion
-Cross-chain atomic swaps present a holy grail in terms of the decentralisation of payments, an
-extremely simple way for two parties to exchange value with as little information swapping as
+Cross-chain atomic exchanges present a holy grail in terms of the decentralisation of payments, an
+extremely simple way for two parties to exchange value with as little information crossing hands as
 possible. However finding a solution that is truly atomic presents a number of key problems,
 especially in the transmission of state between the two chains.
 
 However finding a solution that is truly atomic presents a number of key problems. Clearmatics intends to 
-investigate further the possibility of cross-chain atomic swaps and also the development of incentive
+investigate further the possibility of cross-chain atomic exchanges and also the development of incentive
 structures to validate parties actions across separate chains.
