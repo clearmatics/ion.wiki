@@ -7,14 +7,14 @@ across two different chains. Furthermore these exchanges should be atomic and no
 parties to ensure the successful completion of the transaction.
 
 When designing distributed systems actors are free to behave as they choose, therefore mechanisms
-should assume that _every scenario is adversarial_. The consequence thereof is that it should be
-assumed that the two parties are always looking to act within their own self-interest.
+should assume that _every scenario is adversarial_ and that the two parties are always looking to
+act within their own self-interest.
 
 I.e. if there are any weaknesses that can be exploited in the mechanism - _they will be_.
 
-Ion stage 1 explored how value atomically be exchanged between two parties that are present
-on two turing-complete blockchains. However there were a number of ways in which Alice could cheat
-Bob. The project was based on a one-way exchange and intended to explore its weaknesses.
+Ion stage 1 explored how value could be exchanged atomically across two separate turing-complete
+blockchains. However there were a number of ways in which Alice could cheat Bob. The project was
+based on a one-way exchange and intended to explore its weaknesses.
 
 
 ## One-Way Exchange
@@ -23,23 +23,26 @@ Bob. The project was based on a one-way exchange and intended to explore its wea
 In the one-way exchange it is not possible for Alice nor Bob to withdraw the funds of the other
 without depositing themselves.
 
-  1. Alice deposits funds on chain A, with a hashed preimage as reference
-  2. Bob sees the hashed preimage and uses it as the reference for his deposit on chain B, he
+  * A. Alice deposits funds on chain A, with a hashed preimage as reference
+  * B. Bob sees the hashed preimage and uses it as the reference for his deposit on chain B, he
     however does not know the preimage used to create the hash
-  3. Alice withdraws Bob's deposit using the secret, which is now published for Bob to see
-  4. Bob can now withdraw on chain A
+  * C. Alice withdraws Bob's deposit using the secret, which is now published for Bob to see
+  * D. Bob can now withdraw on chain A
 
 This unfortunately only works if both parties are benevolent, and breaks if:
 
-  1. Bob never deposits, Alice can never withdraw
-  2. Alice may never withdraw, which prevents Bob from withdrawing - though this seems less likely
+  * Bob never deposits, then Alice cannot withdraw
+  * Both deposit but Alice never withdraws, which prevents Bob from withdrawing
 
-Of course this is all remedied with the ability for Alice to refund!
-
-However this excitement is somewhat premature and the following sections details the issues that
-occur when the refund ability is added to the cross-chain atomic swap.
+The solution to this seems obvious, a refund function. However, as discussed in the following
+sections adding the ability to refund presents its own problem set.
 
 ## Solutions
+In order to solve the issues of the one-way exchange many concepts developed with simple and more
+complex mechanisms to allow a party to refund if the other did not behave as desired.
+
+Below are a number of interesting ideas which each highlight a different problem associated with
+cross-chain atomic swaps.
 
 ### Ion Forged Proof
 [[images/forged_proof_draw_io.png]]
@@ -47,19 +50,19 @@ occur when the refund ability is added to the cross-chain atomic swap.
 Ion stage 1 allows a transaction to be performed across two chains, but only is the happy path is
 followed:
 
-  1. Alice deposits
-  2. Bob Deposits
-  3. Bob sends signed proof of deposit to Escrow Contract on Chain A, blocking Alice from refunding
-  4. Alice sends signed proof of deposit to Escrow Contract on Chain B, blocking Bob from refunding
-  5. Bob withdraws
-  6. Alice withdraws
+  * A. Alice deposits
+  * B. Bob Deposits
+  * C. Bob sends signed proof of deposit to Escrow Contract on Chain A, blocking Alice from refunding
+  * D. Alice sends signed proof of deposit to Escrow Contract on Chain B, blocking Bob from refunding
+  * E. Bob withdraws
+  * F. Alice withdraws
 
 It does not function however as both Alice and Bob can create a fraudulent proof without depositing.
 
 The immediate reaction to this is to make it that the proof of the deposit is submitted by the other
 party of the trade. This solution also fails, because there isn't any incentive for a party to allow
-the other to withdraw, once they have withdrawn the funds (e.g. once Alice submits Bob's proof of
-deposit, allowing Bob to withdraw, there isn't any reason forcing Bob to allow Alice to withdraw).
+the other to withdraw, once they have withdrawn the funds. Meaning once Alice submits Bob's proof of
+deposit, allowing Bob to withdraw, there isn't any reason forcing Bob to allow Alice to withdraw.
 
 Another clear issue is that they can refund themselves, even if the other chain has been locked.
 Meaning that one of the parties would just need to be waiting for one of the chains to be locked, in
@@ -153,5 +156,7 @@ mechanism to exchange proofs ultimately results in the vulnerability described a
 
 
 ## Conclusion
-Cross-chain atomic swaps a integral to the utility of blockchains. However without using any form
-of validation between
+Cross-chain atomic swaps present a holy grail in terms of the decentralisation of payments, an
+extremely simple way for two parties to exchange value with as little information swapping as
+possible. However finding a solution that is truly atomic presents a number of key problems,
+especially in the transmission of state between the two chains.
