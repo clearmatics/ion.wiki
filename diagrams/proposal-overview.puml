@@ -1,0 +1,39 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+actor Alice
+
+box "Chain A"
+participant EA as "Escrow"
+participant SA as "State"
+participant RA as "Ion"
+end box
+
+box "Chain B"
+participant RB as "Ion"
+participant SB as "State"
+participant EB as "Escrow"
+end box
+
+actor Bob
+
+Alice -> EA : deposit(10)
+SA->SA : blockMined(S(block, validators)
+SA--[#555555]>>RB : Off chain update
+
+Bob -> EB : deposit(5)
+SB->SB : blockMined(S(block, validators)
+SB--[#555555]>>RA : Off chain update
+
+Alice->EB : withdraw(5)
+activate EB
+EB->RB : verifyState()
+deactivate EB
+
+Bob->EA : withdraw(10)
+activate EA
+EA->RA : verifyState()
+deactivate EA
+
+@enduml

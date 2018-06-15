@@ -8,47 +8,7 @@ However the cross chain payment still serves as an illustrative example of how t
 
 ### Overview
 A generic view of Ion stage 2 is described in the sequence diagram below:
-```plantuml
-@startuml
-skinparam ParticipantPadding 20
-skinparam BoxPadding 10
-
-actor Alice
-
-box "Chain A"
-participant EA as "Escrow"
-participant SA as "State"
-participant RA as "Ion"
-end box
-
-box "Chain B"
-participant RB as "Ion"
-participant SB as "State"
-participant EB as "Escrow"
-end box
-
-actor Bob
-
-Alice -> EA : deposit(10)
-SA->SA : blockMined(S(block, validators)
-SA--[#555555]>>RB : Off chain update
-
-Bob -> EB : deposit(5)
-SB->SB : blockMined(S(block, validators)
-SB--[#555555]>>RA : Off chain update
-
-Alice->EB : withdraw(5)
-activate EB
-EB->RB : verifyState()
-deactivate EB
-
-Bob->EA : withdraw(10)
-activate EA
-EA->RA : verifyState()
-deactivate EA
-
-@enduml
-```
+![PlantUML model](http://www.plantuml.com/plantuml/svg/ZPBFQlCm4CJl-nIBlui3dy4fv9A3YLHywA4qrCVIWs8fpH97CfRofs_VjKA9NDfItxmpcj-EqCe7DOJZeGE_9zkhGHrmpHDggLSsh9NMPD_mhanqwIwVyta9eDhW1XGTjGPWuowOtUyKMHGPzBSah0KgZrdjsy6Tfr9pbPgWWfagprVbmTaCZDN8yHE6_6AND_i487y2r3BPAc5SIqct0OZDiAZ61alKfdUUGZulPz28ech6uQPpxVwHhD5vayUV_tXI7Md5AJuQYvT_Y_YzLXMlkSIdxHRRMEBOiyy0C2rYP89Py6795FaNYfnInBUKMAUe8kLCOQS7TMRCs9XEx60-r8oCIvxCGDltU6_v3BH9J75VpX5fphnCWmJKWeF4hq42O6Mi7f_W1m00)
 
 This approach separates the escrow functionality from the interoperability problem. Our focus during Ion Stage 2 is on the interoperability problem, and how can state be shared and verified securely across chains. Solving the interoperability problem generically will allow for deployment of different applications.
 
