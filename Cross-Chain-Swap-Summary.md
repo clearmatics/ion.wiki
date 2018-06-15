@@ -1,27 +1,22 @@
 # Cross-Chain Atomic Swaps
 
-## Introduction - ***Every Scenario is Adversarial***
-One of the largest parts of the global financial system are the FX markets. For any blockchain
-financial market infrastructure to be truly useful it will need to allow the exchange of value
-across two different chains. Furthermore these exchanges should be atomic and not rely upon third
-parties to ensure the successful completion of the transaction.
+## Introduction
+Exchanging value on the blockchain is extremely easy - find the address of where you want to send your token and go! Turing complete chains even allows more complex exchanges to be created through the use of smart contracts. However, if somebody wishes to swap their ETH for ADA they will need to go through a centralised exchange.
 
-When designing distributed systems actors are free to behave as they choose, therefore mechanisms
-should assume that _every scenario is adversarial_ and that the two parties are always looking to
-act within their own self-interest.
+Whilst these services do allow people to easily swap token they go against the grain of decentralisation. The question then arises of how can we exchange value without a third party, whilst still maintaining the atomicity of the exchange where Alice pays Bob if and only if Bob pays Alice.
+
+When designing distributed systems actors are free to behave as they choose, therefore mechanisms should assume that _every scenario is adversarial_ and that the two parties are always looking to act within their own self-interest.
 
 I.e. if there are any weaknesses that can be exploited in the mechanism - _they will be_.
 
-Ion stage 1 explored how value could be exchanged atomically across two separate turing-complete
-blockchains. However there were a number of ways in which Alice could cheat Bob. The project was
-based on a one-way exchange and intended to explore its weaknesses.
+Ion stage 1 explored how value could be exchanged atomically across separate turing-complete blockchains by two parties Alice and Bob _without_ a third party of any kind. However there were a number of ways in which Alice could cheat Bob. The project was based on a one-way exchange and intended to explore its weaknesses.
 
+In this article we explore the problems associated with these atomic transactions. starting with a very basic one-way exchange which only works if both parties behave, followed by a description of potential solutions.
 
 ## One-Way Exchange
 [[images/state_machine_ion_stage_1_improvement2.png]]
 
-In the one-way exchange it is not possible for Alice nor Bob to withdraw the funds of the other
-without depositing themselves.
+In the one-way exchange it is not possible for neither Alice or Bob to withdraw the funds of the other without depositing their own funds. The happy path flow is:
 
   * A. Alice deposits funds on chain A, with a hashed preimage as reference
   * B. Bob sees the hashed preimage and uses it as the reference for his deposit on chain B, he
@@ -38,17 +33,14 @@ The solution to this seems obvious, a refund function. However, as discussed in 
 sections adding the ability to refund presents its own problem set.
 
 ## Solutions
-In order to solve the issues of the one-way exchange many concepts developed with simple and more
-complex mechanisms to allow a party to refund if the other did not behave as desired.
+In order to solve the issues of the one-way exchange many concepts were developed. Extremely simple and complex mechanisms were conceived to allow a party to refund if the other did not behave as required to complete the exchange.
 
-Below are a number of interesting ideas which each highlight a different problem associated with
-cross-chain atomic swaps.
+Below are a number of interesting ideas which each highlight a different problem associated with cross-chain atomic swaps.
 
 ### Ion Forged Proof
 [[images/forged_proof_draw_io.png]]
 
-Ion stage 1 allows a transaction to be performed across two chains, but only is the happy path is
-followed:
+Ion stage 1 allows a transaction to be performed across two chains, but only is the happy path is followed:
 
   * A. Alice deposits
   * B. Bob Deposits
@@ -59,20 +51,14 @@ followed:
 
 It does not function however as both Alice and Bob can create a fraudulent proof without depositing.
 
-The immediate reaction to this is to make it that the proof of the deposit is submitted by the other
-party of the trade. This solution also fails, because there isn't any incentive for a party to allow
-the other to withdraw, once they have withdrawn the funds. Meaning once Alice submits Bob's proof of
-deposit, allowing Bob to withdraw, there isn't any reason forcing Bob to allow Alice to withdraw.
+The immediate reaction to this is to make it that the proof of the deposit is submitted by the other party of the trade. This solution also fails, because there isn't any incentive for a party to allow the other to withdraw, once they have withdrawn the funds. Meaning once Alice submits Bob's proof of deposit, allowing Bob to withdraw, there isn't any reason forcing Bob to allow Alice to withdraw.
 
-Another clear issue is that they can refund themselves, even if the other chain has been locked.
-Meaning that one of the parties would just need to be waiting for one of the chains to be locked, in
-order to refund, and after that calmly withdraw the funds.
+Another clear issue is that they can refund themselves, even if the other chain has been locked. Meaning that one of the parties would just need to be waiting for one of the chains to be locked, in order to refund, and after that withdraw the funds.
 
 ### Bonded Lock Chain Exchange
 [[images/ion_refund_loop.png]]
 
-A bonded chain exchange is shown in the image above. This solution uses a bond and two timers,
-operating on chain A only, to try to get Alice and Bob to behave.
+A bonded chain exchange is shown in the image above. This solution uses a bond and two timers, operating on chain A only, to try to get Alice and Bob to behave.
 
 Starting at the empty position the happy path flow follows:
 
@@ -88,36 +74,22 @@ Starting at the empty position the happy path flow follows:
   * J. Bob withdraws from chain A
   * K. Alice withdraws from chain B
 
-This mechanism fixes a number of issues as Alice is always able to refund until Bob posts his bond,
-then once Bob's bond is a timer is started which gives an agreed number of blocks in which Bob can
-submit a proof of his deposit on chain B.
+This mechanism fixes a number of issues as Alice is always able to refund until Bob posts his bond, then once Bob's bond is a timer is started which gives an agreed number of blocks in which Bob can submit a proof of his deposit on chain B.
 
 If Bob does not submit a proof within the timeout his bond is made available for Alice to withdraw.
 
-This should give Bob incentive to deposit and provide the proof in an amount of time to which he has
-agreed. Nonetheless Bob may not deposit and just provide a false proof, however to deter Bob from
-doing so Alice must also verify the proof. If Alice verifies the proof the reference to allow Bob to
-withdraw is made public, else the contract reverts to the previous state.
+This should give Bob incentive to deposit and provide the proof in an amount of time to which he has agreed. Nonetheless Bob may not deposit and just provide a false proof, however to deter Bob from doing so Alice must also verify the proof. If Alice verifies the proof the reference to allow Bob to withdraw is made public, else the contract reverts to the previous state.
 
-Allowing Alice to verify Bob's proof gives her power to deny even technically valid submissions.
-Thus Alice is left with the ability to eternally lock funds by perpetually denying Bob's
-verification.
+Allowing Alice to verify Bob's proof gives her power to deny even technically valid submissions. Thus Alice is left with the ability to eternally lock funds by perpetually denying Bob's verification.
 
-So we see that even in this design whereby nobody can defraud anybody completely, it is sufficient
-for Alice to want to cause Bob harm for the mechanism to break down.
+So we see that even in this design whereby nobody can defraud anybody completely, it is sufficient for Alice to want to cause Bob harm for the mechanism to break down.
 
 ### Refundable Hash-Lock
 [[images/bidirectional-atomic-swap.png]]
 
-Refundable hash-lock superficially fulfills the requirements of an atomic swap. We protect each
-participant by delegating the responsibility of a secret pre-image to each of them. Once party
-chooses the reference for the refund, the other that of the withdrawal. The holder of the refund
-reference always initiates the trade. This allows them to refund if their counterparty does not
-engage. Since the counterparty only deposits if they wish to engage in the trade, their lack of
-ability to refund until the initiator does is not a concern.
+Refundable hash-lock superficially fulfills the requirements of an atomic swap. We protect each participant by delegating the responsibility of a secret pre-image to each of them. Once party chooses the reference for the refund, the other that of the withdrawal. The holder of the refund reference always initiates the trade. This allows them to refund if their counterparty does not engage. Since the counterparty only deposits if they wish to engage in the trade, their lack of ability to refund until the initiator does is not a concern.
 
-Splitting the responsibility means that neither party has ability to attempt to perform both
-a withdrawal and a refund simultaneously protecting both parties from cheating each other.
+Splitting the responsibility means that neither party has ability to attempt to perform both a withdrawal and a refund simultaneously protecting both parties from cheating each other.
 
 Off chain:
   * Bob selects _RefundRef_
@@ -130,18 +102,13 @@ On chain:
   * C. Alice withdraws from chain B with _WithdrawRef_
   * D. Bob witnesses _WithdrawRef_ and withdraws from chain A with it
 
-If Bob does not deposit his funds under the same trade agreement i.e. the wrong hashes were
-supplied, Alice simply does not deposit.
+If Bob does not deposit his funds under the same trade agreement i.e. the wrong hashes were supplied, Alice simply does not deposit.
 
-If Alice deposits and Bob then attempts to refund, he supplies the _RefundRef_ in his refund which
-Alice witnesses and uses it to refund her own funds. Note that Bob cannot simultaneously attempt to
-refund because Alice holds the knowledge of the _WithdrawRef_ required.
+If Alice deposits and Bob then attempts to refund, he supplies the _RefundRef_ in his refund which Alice witnesses and uses it to refund her own funds. Note that Bob cannot simultaneously attempt to refund because Alice holds the knowledge of the _WithdrawRef_ required.
 
-If Alice attempts to withdraw by supplying _WithdrawRef_ required, she cannot simultaneously attempt
-to refund because Bob holds the knowledge of the _RefundRef_ required.
+If Alice attempts to withdraw by supplying _WithdrawRef_ required, she cannot simultaneously attempt to refund because Bob holds the knowledge of the _RefundRef_ required.
 
-This set up means that neither party can exploit the other in the traditional manner. However a
-transaction withholding attack by either party compromises the otherwise secret information:
+This set up means that neither party can exploit the other in the traditional manner. However a transaction withholding attack by either party compromises the otherwise secret information:
   * If both parties deposit and Alice attempts a withdrawal with _WithdrawRef_, this transaction
     is included in the TxPool. Bob can then scour the transaction pool, extract _WithdrawRef_, issue
     a withdrawal from chain A and a refund from chain B by attempting to hold back Alice's
@@ -156,15 +123,8 @@ mechanism to exchange proofs ultimately results in the vulnerability described a
 
 
 ## Conclusion
-Cross-chain atomic swaps present a holy grail in terms of the decentralisation of payments, an
-extremely simple way for two parties to exchange value with as little information swapping as
-<<<<<<< HEAD:cross-chain-article.md
-possible. However finding a solution that is truly atomic presents a number of key problems,
-especially in the transmission of state between the two chains.
-=======
-possible. 
+Cross-chain atomic swaps present a holy grail in terms of the decentralisation of payments, an extremely simple way for two parties to exchange value with as little information swapping as possible.
 
-However finding a solution that is truly atomic presents a number of key problems. Clearmatics intends to 
-investigate further the possibility of cross-chain atomic swaps and also the development of incentive
-structures to validate parties actions across separate chains.
->>>>>>> 0afd3205fd2df943ac1b092a3f11dc0481277f4d:Cross-Chain-Swap-Summary.md
+However finding a solution that is truly atomic presents a number of key problems. Clearmatics intends to investigate further the possibility of cross-chain atomic swaps and also the development of incentive structures to validate parties actions across separate chains.
+
+Stay tuned for more!
