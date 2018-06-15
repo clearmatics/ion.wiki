@@ -1,0 +1,34 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+box "Chain A"
+participant SA as "State B"
+participant IA as "Ion"
+end box
+
+actor PA as "Actor"
+
+box "Chain B"
+participant SB as "State"
+end box
+
+PA --[#555555]>> SB : [Get block - off chain]
+PA -> IA : submitBlock(block[])
+
+group Submit Block
+
+alt Block is Valid
+IA -> SA : updateState(blockHash)
+end
+alt Unknown Validator
+IA -> IA : revert()
+end
+alt Validator Already signed
+IA -> IA : revert()
+end
+alt ParentHash not found in m_blockhashes
+IA -> IA : revert()
+end
+
+@enduml

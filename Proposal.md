@@ -62,42 +62,7 @@ It is expected that the Actors who pass this state are simply individuals who wi
 
 ### Specification
 Forgoing the initialisation of the validator set, an initial strawman of the validation mechanism is proposed:
-```plantuml
-@startuml
-skinparam ParticipantPadding 20
-skinparam BoxPadding 10
-
-box "Chain A"
-participant SA as "State B"
-participant IA as "Ion"
-end box
-
-actor PA as "Actor"
-
-box "Chain B"
-participant SB as "State"
-end box
-
-PA --[#555555]>> SB : [Get block - off chain]
-PA -> IA : submitBlock(block[])
-
-group Submit Block
-
-alt Block is Valid
-IA -> SA : updateState(blockHash)
-end
-alt Unknown Validator
-IA -> IA : revert()
-end
-alt Validator Already signed
-IA -> IA : revert()
-end
-alt ParentHash not found in m_blockhashes
-IA -> IA : revert()
-end
-
-@enduml
-```
+![PlantUMl model](http://www.plantuml.com/plantuml/svg/VOv1JuD048NlyoicU6aFJQg9bnwQWWVbHaBqqZHcocxR3J1BTWUj_rvsKMbDb0E1_Txxzcsya9E-RS3NXZjor691JanbEc8fI2d3HxnRNl3Cdh_FRvS0Utl6vE54XZ5De9lAMAP87fDII3HcromVMMuv0SqA1mi0LM8T5YDAmqzovSz--RF9Vs4P-el5zkO-FhlrEkHMk7tKWll6LZKkq1uEM0NbBgRNOSuAVRzlZMGXCul9xMuES7Isxx2C32C4eERh4ut75sgCWZnwok3fEqMYuwpHyqJ-D0y3O_6PQxRlFFP8h8Dysk3qctOocz8_AKmRfqbze3T7rkhVKa5EiuHhaQtWmVQiq32sht7FQG3Q_sc0pV3ks-OJ)
 
 The Actor is present on two separate blockchains A and B. Having transacted on chain B the Actor now needs to make a claim against this transaction on chain A. To do so the Actor needs to update chain A with the state of chain B.
 
@@ -483,62 +448,7 @@ Once all verification procedures are completed, we can proceed to executing any 
 ### Specification
 
 An end to end proof of state transition consists of different discrete steps:
-```plantuml
-@startuml
-skinparam ParticipantPadding 20
-skinparam BoxPadding 10
-
-actor P as "Proposer"
-
-box "Chain A"
-participant I as "Ion"
-participant C as "Action Contract"
-end box
-
-actor A as "Actor"
-
-P -> I : Submit block
-A -\ C : SubmitProof(tx, txRoot, RLPTxTrie, txPath, receipt, receiptRoot, RLPReceiptTrie, receiptPath, blockHash)
-activate A
-group SubmitProof
-C -\ C : ProveTx(tx, txRoot, RLPTxTrie, path, blockHash)
-group Proof of Transaction
-C -> I : CheckProof()
-activate I
-I --\ C : Result
-deactivate I
-alt Result: Proof failed
-C -\ A : revert
-end
-end
-
-C -\ C : ProveReceipt(receipt, receiptRoot, RLPReceiptTrie, path, blockHash)
-group Proof of Receipt
-C -> I : CheckProof()
-activate I
-I --\ C : Result
-deactivate I
-alt Result: Proof failed
-C -\ A : revert
-end
-end
-
-C -\ C : ProveTrieHash(txRoot, receiptRoot, blockHash)
-group Proof of Trie Roots
-C -> I : CheckProof()
-activate I
-I --\ C : Result
-deactivate I
-alt Result: Proof failed
-C -\ A : revert
-end
-end
-C -> C : ExecuteAction()
-end
-deactivate A
-
-@enduml
-```
+![PlantUML model](http://www.plantuml.com/plantuml/svg/nLCzQyCm4DtrAmvFAIIGTinGuff23HsCwx7BnRx48evaf7FmpwzasQaJwCVKGWBHkvVtSK9RosYuEpN27gLgqU09CeV8KhQeECEgake03-lP_4dt4tw_5W9BrWOoG0jHPdIhBPb8Y9tk8Kfgb0hYIBIVcf0Er5IhQpWPuBXagHKaMh5nof4WLO7JcdpYYQMzIGQhHqXX0s_TxYGPTeqkZoA6rJia5zI5qli5zqlWFjUQbv2_PaLV64aUof3h9HWgIRPy-N4Xvk4SsECm_6KmUq5Rt_biyenC48k3qLqxTnR95CSTprJqNqLfRrM3r202xbCOL1Q7_OXaAfxKL1v3mrcCLAIm6brpibt3egBP51iUySselqVPK1Monh1nJSzas6z_-DwK69Uo-6bhloisal-xb0_hyot2tLoL-lvU984dsRzk4FoysdDFPSSKNe-pTCEvT2p4ra7kdNy0)
 
 The proof of state transitions are captured by the three proof steps as noted in the section above. However, in order to execute an action that has a requirement or dependence on a specific state transition, it is necessary to be able to define the set of conditions under which the action will execute. This condition will be a description of the expected state transition on the foreign chain and the proof of which will become the trigger of the condition-bound execution.
 
@@ -928,70 +838,7 @@ contract InteropContract is IonCompatible {
 As described, each `EventConsuming` function would perform receipt checks, execution and event consumption within the context of the functions themselves by encapsulating them and keeps the container contract lightweight.
 
 In this architecture, the resulting sequence flow of interaction would be more akin to the following:
-
-
-```plantuml
-@startuml
-skinparam ParticipantPadding 20
-skinparam BoxPadding 10
-
-actor P as "Proposer"
-
-box "Chain A"
-participant I as "Ion"
-participant F as "Function Contract"
-participant C as "Interoperable Contract"
-end box
-
-actor A as "Actor"
-
-P -> I : Submit block
-A -\ C : SubmitProofForFunction(tx, txRoot, RLPTxTrie, txPath, receipt, receiptRoot, RLPReceiptTrie, receiptPath, blockHash)
-activate A
-group SubmitProof
-C -\ C : ProveTx(tx, txRoot, RLPTxTrie, path, blockHash)
-group Proof of Transaction
-C -> I : CheckProof()
-activate I
-I --\ C : Result
-deactivate I
-alt Result: Proof failed
-C -\ A : revert
-end
-end
-
-C -\ C : ProveReceipt(receipt, receiptRoot, RLPReceiptTrie, path, blockHash)
-group Proof of Receipt
-C -> F : CheckReceipt()
-activate F
-F --\ C : Result
-deactivate F
-C -> I : CheckProof()
-activate I
-I --\ C : Result
-deactivate I
-alt Result: Proof failed
-C -\ A : revert
-end
-end
-
-C -\ C : ProveTrieHash(txRoot, receiptRoot, blockHash)
-group Proof of Trie Roots
-C -> I : CheckProof()
-activate I
-I --\ C : Result
-deactivate I
-alt Result: Proof failed
-C -\ A : revert
-end
-end
-C -> F : ExecuteAction()
-F -> F : ConsumeEvent()
-end
-deactivate A
-
-@enduml
-```
+![PlantUML model](http://www.plantuml.com/plantuml/svg/nLJ1Rjim3BtpAuYSKY01kXrx6EePDHPW1oFBSHV6PXiXZcH8jE7FdoJBdbfWtKuhO0FIuoFv7WdxqGbP6MuTkAlIFLcwOUqHrQYUjDJKjag_uEVxBFxLJ0l-wHw06Z4MQoI7czgQtZYs6u2pcN1JNaXfB3RG_ww9XqWz6FqQhY9S3ReHPJIMHelrjL-JoZbN2_jEREdSSSPatQBlksWg8hdmvo2enlqNt_i1Vmpdcn8yTwQvGe7xdrYkg3TWdYjZ5nbRcNOeqz4OsU7nUtsQJbPnW6gIomujDwnwMGyhyJZV8ti9nfIvxpTobxiWKuqaZ0MyM3FqkGWe5sN-El9f-fEK_atLL2eMGV-SB6b7qGsKompA2pVNIDbcCWvmm7tgUcGtT08jPr7g9E4FgVupgOxRMMlXiooFR2Ki8hvlJAIXRFysjNypbiYpgMenbT3SLWNLExQgZvvAS1iCRjDoywcylrZ564ZklpjOH_uqSJC85_F7SWVLkWkZtN3Zfv6rUDmdvIqBW4SFXV_EBm00)
 
 With the specification, we can thus follow a guideline by which we can construct events and functional contracts that consume events to allow the development of Ion protocol-compliant contracts where any function can be programmed to interoperate with the events of another chain.
 

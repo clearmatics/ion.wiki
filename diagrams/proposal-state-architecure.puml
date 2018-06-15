@@ -1,0 +1,60 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+actor P as "Proposer"
+
+box "Chain A"
+participant I as "Ion"
+participant F as "Function Contract"
+participant C as "Interoperable Contract"
+end box
+
+actor A as "Actor"
+
+P -> I : Submit block
+A -\ C : SubmitProofForFunction(tx, txRoot, RLPTxTrie, txPath, receipt, receiptRoot, RLPReceiptTrie, receiptPath, blockHash)
+activate A
+group SubmitProof
+C -\ C : ProveTx(tx, txRoot, RLPTxTrie, path, blockHash)
+group Proof of Transaction
+C -> I : CheckProof()
+activate I
+I --\ C : Result
+deactivate I
+alt Result: Proof failed
+C -\ A : revert
+end
+end
+
+C -\ C : ProveReceipt(receipt, receiptRoot, RLPReceiptTrie, path, blockHash)
+group Proof of Receipt
+C -> F : CheckReceipt()
+activate F
+F --\ C : Result
+deactivate F
+C -> I : CheckProof()
+activate I
+I --\ C : Result
+deactivate I
+alt Result: Proof failed
+C -\ A : revert
+end
+end
+
+C -\ C : ProveTrieHash(txRoot, receiptRoot, blockHash)
+group Proof of Trie Roots
+C -> I : CheckProof()
+activate I
+I --\ C : Result
+deactivate I
+alt Result: Proof failed
+C -\ A : revert
+end
+end
+C -> F : ExecuteAction()
+F -> F : ConsumeEvent()
+end
+deactivate A
+
+@enduml
