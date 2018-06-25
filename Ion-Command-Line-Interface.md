@@ -6,3 +6,9 @@ The Ion CLI is a tool which allows users to easily interact with the Ion project
 ## Current Functionality
 
 ## Extending the Ion CLI
+In order to add your contract to the Ion CLI first a golang version of the solidity smart contract needs to be created, to do this we follow the instructions from [go-ethereum smart contract bindings](https://github.com/ethereum/go-ethereum/wiki/Native-DApps:-Go-bindings-to-Ethereum-contracts).
+
+We will add a contract called `spoon.sol` to the CLI, first using the `abigen` run:
+```
+$ abigen --abi spoon.abi --pkg contract --type Spoon --out spoon.go
+```
