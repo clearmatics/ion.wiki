@@ -32,15 +32,15 @@ The final goal of these operations is:
 **Smart Contract on-chain `Token` and `IonLock`**
 
 1) Token X is minted
-2) Token X is transfered to A
+2) Token X is transferred to A
 3) Token Y is minted
-4) Token Y is transfered to B
-5) Token X is transfered from A to IonLockA
-6) Token Y is transfered from B to IonLockB
+4) Token Y is transferred to B
+5) Token X is transferred from A to IonLockA
+6) Token Y is transferred from B to IonLockB
 
 ***
 
-**Excuted by a middleware off-chain that submits to `IonLink` on-chain smart contract**
+**Executed by a middleware off-chain that submits to `IonLink` on-chain smart contract**
 
 7)  Merkle Tree is created with a leaf Merkle_A `H( to_B, token_address, ionlock_address,value)` **note: hashes address of B**
 8)  Merkle Tree is created with a leaf Merkle_B `H( to_A, token_address, ionlock_address,value)` **note: hashes address of A**
@@ -57,8 +57,8 @@ The final goal of these operations is:
 ### Steps description
 
 * **Step 1 to 6** both parties transfer Tokens to the IonLock smart contract. The payments are considered locked at this point, it is not possible to withdraw the payment unless the respective IonLink is updated.
-* **Step 7 to 10** update on-chain maintained merkle root. After IonLock emiting events that are caught by a middleware service, the service is responsible for updating the on-chain IonLink contract with the latest merkle root. The middleware maintains a merkle tree with a set of transactions that can be withdrawn. 
-* **Step 11 to 12** withdraw funds from the opposite party IonLock contract. The IonLock contract only allows for withdraw if the opposite party has transfered funds, and if funds have been transfered to the original IonLock, the latter is verified through the state of the IonLink smart contract.
+* **Step 7 to 10** update on-chain maintained merkle root. After IonLock emitting events that are caught by a middleware service, the service is responsible for updating the on-chain IonLink contract with the latest merkle root. The middleware maintains a merkle tree with a set of transactions that can be withdrawn. 
+* **Step 11 to 12** withdraw funds from the opposite party IonLock contract. The IonLock contract only allows for withdraw if the opposite party has transferred funds, and if funds have been transferred to the original IonLock, the latter is verified through the state of the IonLink smart contract.
 
 # Vulnerabilities
 
