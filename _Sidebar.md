@@ -2,6 +2,7 @@
 
 ### Ion Stage 1
 [Overview](https://github.com/clearmatics/ion/wiki/Ion-Stage-1)
+
 [Smart Contract Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-1---Smart-Contracts)
 
 ### Ion Stage 2
@@ -9,8 +10,10 @@
 
 ### Reading
 [Atomic Value Exchange](https://github.com/clearmatics/ion/wiki/Atomic-Value-Exchange)
+
 [Additional Reading](https://github.com/clearmatics/ion/wiki/Reading-List)
 
 ### Issues
-[FAQ]()
-[Contributing]()
+[FAQ](https://github.com/clearmatics/ion/wiki/FAQ)
+
+[Contributing](https://github.com/clearmatics/ion/wiki/Contributing)
