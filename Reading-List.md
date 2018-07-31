@@ -1,4 +1,7 @@
 
+# Ion Articles
+- [Ion Stage 1 Blog Post](https://medium.com/clearmatics/cross-chain-atomic-swaps-fce21fe23768)
+
 # Trusted Relays
 - [Cryptobridge contracts](https://github.com/GridPlus/cryptobridge-contracts)
 - [Bridging EVM Networks](https://blog.gridplus.io/efficiently-bridging-evm-blockchains-8421504e9ced)
