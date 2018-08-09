@@ -1,40 +1,7 @@
 # Ion Stage 2 Phase 1 Specification
-This specification details Clearmatics' continued approach towards blockchain interoperability for Ion Stage 2 Phase 1. The specification is designed to be used as a reference for a future proof of concept.
+The Ion Interoperability Framework provides a interface to perform interoperability across multiple turing-complete blockchains. Using the generalised framework specific use cases, such as atomic swaps, can be developed.
 
-## Ion Stage 2
-Ion Stage 2 separates the cross chain payment use case from the interoperability solution. Focus has moved away from pure atomic exchange of value across chains, towards a mechanism to prove state across chains. This facilitates interoperability on a much larger scale than simply value transactions.
-
-However the cross chain payment still serves as an illustrative example of how the solution would work in a specific scenario, but it is not part of the core solution to be developed. Stage 2 relies on an smart contract Ion that allows verification of the state of another chain. The correctness of this state is guaranteed through the signatures of a known validator set.
-
-### Overview
-A generic view of Ion stage 2 is described in the sequence diagram below:
-![PlantUML model](http://www.plantuml.com/plantuml/svg/ZPBFQlCm4CJl-nIBlui3dy4fv9A3YLHywA4qrCVIWs8fpH97CfRofs_VjKA9NDfItxmpcj-EqCe7DOJZeGE_9zkhGHrmpHDggLSsh9NMPD_mhanqwIwVyta9eDhW1XGTjGPWuowOtUyKMHGPzBSah0KgZrdjsy6Tfr9pbPgWWfagprVbmTaCZDN8yHE6_6AND_i487y2r3BPAc5SIqct0OZDiAZ61alKfdUUGZulPz28ech6uQPpxVwHhD5vayUV_tXI7Md5AJuQYvT_Y_YzLXMlkSIdxHRRMEBOiyy0C2rYP89Py6795FaNYfnInBUKMAUe8kLCOQS7TMRCs9XEx60-r8oCIvxCGDltU6_v3BH9J75VpX5fphnCWmJKWeF4hq42O6Mi7f_W1m00)
-
-This approach separates the escrow functionality from the interoperability problem. Our focus during Ion Stage 2 is on the interoperability problem, and how can state be shared and verified securely across chains. Solving the interoperability problem generically will allow for deployment of different applications.
-
-Two main issues arise when solving interoperability from a generic standpoint:
-- How are proofs made against a state?
-- How can a block with a specific state be validated?
-
-We are aiming to be able to have descriptions that address the following technical problems:
-  * Validator Set
-    - Construct
-    - Update
-    - Validate
-  * State Handling
-    - Storing State
-    - Construction of state proofs
-
-More subjective questions relating with the solutions are:
-  * How are the validators governed?
-  * What is the preferred state to be handled, block hash state or smart contract shared state?
-
-#### Assumptions
-  * Ethereum based blockchain
-  * Deterministic finality consensus mechanism i.e. PBFT or PoA
-  * Permissioned network
-
---------------------------------------------------------------------------------
+For a general overview of the framework please see the [Ion Stage 2 Phase 1 architecture document]()
 
 ## Validation
 In order to transact value across to independent blockchains, named A and B, we want to be able to verify the state of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. Indeed for chain A to be accessed on chain B an actor must pass the state to the corresponding chain and store it.
