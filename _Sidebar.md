@@ -3,9 +3,11 @@
 ### Ion Stage 1
 [Overview](https://github.com/clearmatics/ion/wiki/Ion-Stage-1)
 
-[Smart Contract Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-1---Smart-Contracts)
+[Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-1---Smart-Contracts)
 
 ### Ion Stage 2
+[Phase 1 Architecture](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture)
+
 [Phase 1 Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification)
 
 ### Reading

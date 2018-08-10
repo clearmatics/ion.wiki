@@ -1,7 +1,7 @@
 # Ion Stage 2 Phase 1 Specification
 The Ion Interoperability Framework provides a interface to perform interoperability across multiple turing-complete blockchains. Using the generalised framework specific use cases, such as atomic swaps, can be developed.
 
-For a general overview of the framework please see the [Ion Stage 2 Phase 1 architecture document]()
+For a general overview of the framework please see the [Ion Stage 2 Phase 1 architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture)
 
 ## Validation
 In order to transact value across to independent blockchains, named A and B, we want to be able to verify the state of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. Indeed for chain A to be accessed on chain B an actor must pass the state to the corresponding chain and store it.
@@ -259,7 +259,7 @@ As the _extraData_, _mixHash_, and _nonce_ fields are all of known length it pos
 --------------------------------------------------------------------------------
 
 ## State Handling
-As we move towards a universal model of blockchain interoperability, the crux of our design constraints revolve around the propagation of state. The proposed design is to be able to pass the entire state of a chain and allow another chain to operate dependent on this state. In this section we will discuss the construction and verification of state transitions within a propagated set of data and assume that the validity of the information is handled by our validator set as defined above.
+In this section we will discuss the construction and verification of state transitions within a propagated set of data and assume that the validity of the information is handled by our validator set as defined above.
 
 To verify the state of another chain we require being able to verify whether or not a specific transaction and thus it's related state transition actually took place. To do this we need all information pertaining to the contents of the block that we are attempting to generate a proof on.  The core data that is needed to prove any state transition on another Ethereum blockchain are:
   * Block Header (RLP encoding of the following array of items):
