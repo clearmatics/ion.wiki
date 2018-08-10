@@ -30,14 +30,16 @@ A generic flow of cross-chain execution as in Ion stage 2 is described in the se
 ![PlantUML model](./images/architecture-generic-flow.png)
 
 ### Overview
-The above sequence diagram shows the generic flow of the Ion Interoperability Framework, where user Alice wants to execute `executeFunction()` on chain A if function `emit()` was called on chain B. To do so she must first register chain B with Ion and submit the block containing the transaction of the execution of `emit()`.
+The above sequence diagram shows the generic flow of the Ion Interoperability Framework, where user Alice wants to execute `executeFunction()` on chain A if function `emit()` was executed on chain B. To do so she must first register chain B with Ion and submit the block containing the transaction of the execution of `emit()`.
 
-Clearly shown are the three modules, the Ion hub contract, validation module and the Ion framework sibling contracts FunctionTrigger and FunctionExecution.
+Clearly shown are the three modules the Ion hub contract, validation module and the Ion framework sibling contracts FunctionTrigger and FunctionExecution.
 
-This is based on interoperation between two Clique Proof of Authority chains using very simple Ion framework contract however for any permution of validation or sibling contracts would follow the identical flow.
+This example is based on the Ion Stage 2 tutorial showing interoperation between two Clique Proof of Authority chains using very simple Ion framework contract. However this flow apply to any permutation of validation module and framework contracts.
 
 ### Step 1. Register Chain B to Chain A Ion
-As Alice wishes to interoperate with chain B on chain A she must first register chain B with Ion. Registration however passes through the Validation module specific to the consensus mechanism of chain B. Alice calls `registerChain()` which adds the chain to the Validation module and Ion contracts.
+As Alice wishes to interoperate with chain B on chain A she must first register chain B with Ion hub. Registration of chains is performed through the Validation module specific to the consensus mechanism of chain B, so each specfic chain uses the relevant validation module. 
+
+Alice calls `registerChain()` which adds the chain to the Validation module and Ion contracts.
 
 The Ion module now persists the data of the first block of chain B, to which subsequent blocks can be appended.
 
