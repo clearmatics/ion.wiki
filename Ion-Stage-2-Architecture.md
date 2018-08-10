@@ -4,17 +4,26 @@ This document describes the overall architecture of Ion Interoperability framewo
 ## Ion Interoperability Framework
 Ion Stage 2 separates the cross chain payment use case from the interoperability solution. Focus has moved away from pure atomic exchange of value across chains, towards a mechanism to prove state across chains. This facilitates interoperability on a much larger scale than simply value transactions.
 
-As we move towards a universal model of blockchain interoperability, the core design of Ion Stage 2 revolves around continuous execution of functions across turing-complete blockchains. This requires that the execution of a function on blockchain A is able to be trigger the execution of another function on blockchain B. To consume an event that occurred on an external chain we must be able to verify the successful execution of the transaction. Proving on chain B that a transaction occurred on chain A requires three separate but linked steps:
+As we move towards a universal model of blockchain interoperability, the core design of Ion Stage 2 revolves around continuous execution of functions across turing-complete blockchains. This requires that the execution of a function on blockchain A is able to be trigger the execution of another function on blockchain B, known as event emission and consumption respectively. 
+
+To consume an event that occurred on chain A we must be able to verify the successful execution of the specific transaction on chain B. Proving on chain B that a transaction occurred on chain A requires three separate but linked steps:
 1. Propogation of the state of chain A to chain B
 2. Proof that the state transition occurred
 3. Execution of a function if state transition is proven
 
-The Ion framework is thus separated into three key components:
+To enable this the Ion interoperability framework is separated into three key components:
 * Ion Hub Contract
 * Modular Validation Scheme
 * Ion Framework Contracts
 
-The Ion hub contract is the central interface for interoperability on the blockchain where the contract is deployed. It persists the data required to make transaction proofs serving as a hub where multiple Ion framework contracts and validation schemes can be linked. The Ion hub contract allows the validation scheme to be modular, as only generic interfaces must be exposed to the Ion hub by the validation contract. This allows the validation contract to verify submitted blocks in different ways increasing the number of blockchains which can be interoperated with. Additionally the Ion hub reduces the complexity of developing cross-chain Ion framework contracts as the interface to perform transaction proofs is abstracted and contract developers need only to follow generic guidelines allowing them to focus on the logic of their usecase.
+The Ion hub contract serves as the central interface for interoperability on the blockchain on which the Ion contract is deployed. The Ion contract has the responsibility:
+* Persist data required to perform a transaction proof of validated blocks
+* Generic interface for event consumption contracts to utilise
+* Ability for validation schemes to supply valid blocks and register blockchain for interoperation
+
+Modular validation scheme allows the Ion contract to interoperate with any blockchain with any consensus mechanism, however users must ensure that individual validation schemes are correctly validating blocks. Any validation modules developed are required to update the Ion hub with newly registered chains and valid submitted blocks.
+
+The Ion hub reduces the complexity of developing cross-chain Ion framework contracts as the interface to perform transaction proofs is abstracted and contract developers need only to follow generic guidelines allowing them to focus on the logic of their usecase.
 
 ## Generic Flow
 A generic flow of cross-chain execution as in Ion stage 2 is described in the sequence diagram below:
