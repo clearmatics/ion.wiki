@@ -1,270 +1,22 @@
 # Ion Stage 2 Phase 1 Specification
 The Ion Interoperability Framework provides a interface to perform interoperability across multiple turing-complete blockchains. Using the generalised framework specific use cases, such as atomic swaps, can be developed.
 
-For a general overview of the framework please see the [Ion Stage 2 Phase 1 architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture)
+For a general overview of the framework please see the [Ion Stage 2 architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture).
 
-## Validation
-In order to transact value across to independent blockchains, named A and B, we want to be able to verify the state of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. Indeed for chain A to be accessed on chain B an actor must pass the state to the corresponding chain and store it.
+The Ion Interoperability Framework contains three components:
+* Ion Hub Contract
+* Modular Validation
+* Ion Framework Contracts
 
-This presents two separate problems:
-  1. Through what mechanism does chain A become aware of the state of chain B?
-  2. Once chain A is aware of chain B how do we achieve consensus of the passed state?
-
-When a block is mined it is validated through the core consensus mechanism through which its chain operates. This means if a block is mined it can be considered as valid. Any solution proposed should leverage the core consensus mechanism of the chain from which state is being passed.
-
-For the initial phase 1 of Ion stage 2 the consensus mechanism used will be Clique Proof-of-Authority. Using Clique allows for simple management of the validator set and verification of a block given the honesty of the validator set.
-
-### Validators
-Given there are two separate blockchains A and B, named the native and foreign chains respectively. Updating the native chain with that of the foreign required taking a block that has been mined and then storing it on the native chain. However the native chain must be able to identify if the block being updated was indeed mined on the foreign chain.
-
-#### Assumptions
-  * Initialisation of the validator set is trusted
-  * Clique Proof of Authority is the consensus mechanism used
-  * Anyone can submit a block across chains
-
-### State Update
-For chain A to receive the state of chain B, the data must cross the air gap that exists between the chains. As is discussed in following sections this state is verified through the passing of an entire block header. This can be passed as a simple data structure. The key issue is the verfication that this block is valid.
-
-It is expected that the Actors who pass this state are simply individuals who wish to make a claim against an occurrence on another blockchain. This is currently unincentivised and permissionless. The only assumption is that the are able to submit commands to each blockchain.
-
-### Specification
-Forgoing the initialisation of the validator set, an initial strawman of the validation mechanism is proposed:
-![PlantUMl model](http://www.plantuml.com/plantuml/svg/VOv1JuD048NlyoicU6aFJQg9bnwQWWVbHaBqqZHcocxR3J1BTWUj_rvsKMbDb0E1_Txxzcsya9E-RS3NXZjor691JanbEc8fI2d3HxnRNl3Cdh_FRvS0Utl6vE54XZ5De9lAMAP87fDII3HcromVMMuv0SqA1mi0LM8T5YDAmqzovSz--RF9Vs4P-el5zkO-FhlrEkHMk7tKWll6LZKkq1uEM0NbBgRNOSuAVRzlZMGXCul9xMuES7Isxx2C32C4eERh4ut75sgCWZnwok3fEqMYuwpHyqJ-D0y3O_6PQxRlFFP8h8Dysk3qctOocz8_AKmRfqbze3T7rkhVKa5EiuHhaQtWmVQiq32sht7FQG3Q_sc0pV3ks-OJ)
-
-The Actor is present on two separate blockchains A and B. Having transacted on chain B the Actor now needs to make a claim against this transaction on chain A. To do so the Actor needs to update chain A with the state of chain B.
-
-Using a proof of authority consensus mechanism, specifically Clique, blocks automatically contain the signature of the block sealer - where the sealer is the equivalent of miner in a proof of work chain. In order to validate that a block submitted is indeed valid, within the limitations of proof of authority, the signature of the submitted block must be verified. The signature is contained in last 65 bytes of the extraData field. The recovered signature from this hash must the be on the whitelist of pre-approved validators.
-
-As the block will contain a signature automatically the Actor must simply request the block they need from chain B and submit it to the Ion contract on chain A. The Ion contract contains a whitelist of validators who can submit blocks. The smart contract appends the block to a list of valid blocks if the signature is valid, else it simply rejects the block.
-
-#### Ion Contract
-```
-contract Ion {
-
-    struct ProposedValidators {
-      uint64 votes;
-      bool flag;
-    }
-
-    struct BlockHeader {
-        bytes32 prevBlockHash;
-        bytes32 stateRootHash;
-    }
-
-    mapping (bytes32 -> BlockHeader) m_blockhashes;
-    mapping (address -> ProposedValidators) m_proposals;
-
-    address[] public m_validators;
-
-    uint64 m_epoch;
-    uint64 m_latestBlock;
-    uint64 m_threshold;
-
-    constructor(address[] validators, uint64 epoch) public {
-        m_validators = validators;
-        m_epoch = epoch;
-        m_threshold = floor(validators.length()/2) + 1;
-    }
-
-    function SubmitBlock(bytes rlpBlockHeader, bytes signature) {
-        ...
-    }
-
-    function countVotes(address proposer, bool vote) {
-        ...
-    }
-
-}
-```
-#### Properties
-
-##### ProposerValidators
-As part of a mapping ProposerValidators maintains the number of votes a specific address has received and a flag indicating whether it is to be added or removed.
-
-##### BlockHeader
-In BlockHeader the parent and state hashes of a submitted block are maintained. This is used to ensure that blocks are submitted sequentially as a block can only be submitted if the parent hash in this structure is found in the `m_blockhashes` mapping.
-
-##### m_blockhashes
-A mapping that maintains the block hash and the minimum header information required to create a list of valid blocks.
-
-##### m_proposals
-The addresses are mapped to the struct which stores the votes to add or remove the specific address.
-
-##### m_validators
-Array containing all active validators, which is referenced whenever a block is verified.
-
-##### Additional Properties
-  * `m_epoch` epoch length of the chain, defines the period over which validator proposals are valid.
-  * `m_latestBlock` used to measure how far into an epoch the contract is.
-  * `m_threshold` number of signatures needed to add or remove a validator.
-
-
-#### Functions
-For the initial strawman concept the smart contract will require the following functions.
-
-##### eth.getBlock()
-```
-Function: eth.getBlock()
-Purpose: Should return a signed block. A signed hash is stored in the final 65 bytes of the extraData field, fixed as signatures are based on the standard secp256k1 curve
-Arguments:
-  * blockNumber (uint64: number of the block you want)
-```
-This function exists already as a standard feature of the geth interface.
-
-##### SubmitBlock()
-```
-Function: submitBlock
-Purpose: Validates a submitted block, needs to recreate the signed hash using the submitted block then perform a verification of the signature used.
-Arguments:
-  * block (bytes: rlp encoded block)
-  * signature (bytes: signed block hash as defined by Clique, extraData[extraData.length-65:])
-```
-Blocks should be submitted RLP encoded in the following ordering:
-```
-{  
-    header.ParentHash,
-    header.UncleHash,
-    header.Coinbase,
-    header.Root,
-    header.TxHash,
-    header.ReceiptHash,
-    header.Bloom,
-    header.Difficulty,
-    header.Number,
-    header.GasLimit,
-    header.GasUsed,
-    header.Time,
-    header.Extra,
-    header.MixDigest,
-    header.Nonce
-}
-```
-In order to extract both the block hash and the hash that is signed by the PoA validators this RLP encoded list needs to be manipulated. The block should arrive as a RLP encoded list with the form:
-```
-[prefix, length, payload]
-```
-The prefix is `0xf7` plus the length in bytes of the length of the payload in binary form, i.e. if the payload is length `532` giving `0000001000010100` in binary which has length 2 in bytes. Given `0xf7 = 247` in decimal `247 + 2 = 249 = 0xf9` converted into hex.
-
-Continuing using a payload with length `532` the length is the hexadecimal encoding `0214`.
-
-This RLP encoded block header is hashed using keccak256 which gives the block hash. Subsequently the signature hash, the hash which validators sign to authenticate a block, needs to be extracted. This hash is created through a slight modification of the block header:
-```
-{  
-    header.ParentHash,
-    header.UncleHash,
-    header.Coinbase,
-    header.Root,
-    header.TxHash,
-    header.ReceiptHash,
-    header.Bloom,
-    header.Difficulty,
-    header.Number,
-    header.GasLimit,
-    header.GasUsed,
-    header.Time,
-    header.Extra[:len(header.Extra)-65],
-    header.MixDigest,
-    header.Nonce
-}
-```
-To do this the original passed header needs to be modified, firstly extracting the signed hash `header.Extra[len(header.Extra)-65:]`.
-
-Creating v, r, and s from the hash of the above block data a recovery against the `header.Extra[len(header.Extra)-65:]` can be performed. The public key recovered should exist within the list of validators. However for a given round the validator can only submit once.
-
-Submitted blocks should be rejected if:
-  * The signature recovered does not belong to a validator in the whitelist
-  * The signatory has exceed their limit of blocks signed for a given round
-  * ParentHash is not found in the BlockHeader mappings
-
-If a block is successfully validated two things should happen:
- * Block is appended to the state history of the foreign chain
- * The vote for addition or removal of validators should be tallied
-
-Therefore the list of validators for subsequent epochs will be known prior to the subsequent epochs beginning.
-
-Votes for addition or removals are carried out using repurposed fields in the header. The address of the validator would be contained in the _miner_ block and the indication whether they are to be added or removed indicated through setting the _nonce_ field to 0 or 0xFFFF to add or remove respectively. This should be submitted to the _countVotes()_ function.
-
-##### countVotes()
-In order to add or remove validators each block proposal can be accompanied by a vote for the addition or removal of a validator. When a block is submitted the address of the proposal will be given to _countVotes()_ which appends the address to the _ProposedValidators_ mapping. The function appends validators to the list if the threshold is passed, updating the threshold, and resets the mapping at the beginning of each new epoch.
-
-##### Ion Constructor
-```
-Function: Constructor
-Purpose: Takes an array of addresses and adds them to a mapping which represents the whitelist of validators. Called on initialisation and whenever the group is to be updated.
-Arguments:
-  * validators (address[]: array of the addresses of the approved validators)
-  * epoch (uint64: length of epochs in blocks)
-Notes: Internal function only.
-```
-This should be the contract constructor and thus accessed only by the _trusted_ contract owner.
-
-### Problems and Attacks
-Listed are a number of issues when using clique.
-
-#### Finality
-Clique sacrifices consistency over availability. During any given round block sealers can propose a block in any given order it is possible that two separate proposers submit a block at the same time. This would create a small fork in the chain which should be solved using the GHOST protocol, however this would not prevent somebody from submitting an 'incorrect' block to the Ion contract.
-
-PBFT/Istanbul should not suffer from this issue.
-
-#### Validator Set Update
-Clique allows additional validators to be added or removed from the validator set using a voting system. Validator sets are valid for a prescribed epoch, the start of an epoch does not require any knowledge of previous state. Validators active during the epoch are able to propose an addition or removal from the validator set, requiring `floor((SIGNER_COUNT/2) + 1)` of the set to agree.
-
-Given N validators and M rounds, giving an epoch of length M*N blocks, validators can vote each time they propose a block. Changes to the set are conducted at the start of every new epoch.
-
-However an edge case whereby removing a validator reduces the threshold which spurs a cascade of removals.
-
-#### RLP Encoding in Solidity
-To verify a block it is passed RLP encoded into solidity as a `bytes`. Given a standard clique block we can be assured it has the form `[prefix, length, payload]`. The payload is of the form:
-
-| Field         | Type        | Length        | Prefix  | Example |
-| ------------- |:-----------:|:-------------:|:-------:| ------- |
-| ParentHash    | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a0cc97e24be8f595ece94c345c88b178e395befbdf4590d861f85fad856630f5e9` |
-| UncleHash     | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a01dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347` |
-| Coinbase      | String      | 20 bytes      | `0x80 + 0x14 = 0x94` | `940000000000000000000000000000000000000000` |
-| Root          | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a0db37435caa1fca7e1aa5b4da1c69fdf1d127232519eb3b1b5069825e6c62f5dc` |
-| TxHash        | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a056e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421` |
-| ReceiptHash   | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a056e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421` |
-| LogsBloom     | String      | 256 bytes     | `0xb7 + 0x02 = 0xb9`, `0x01\0x00` | `b90100000000000000000000000000...000000000000000000000000000000000` |
-| Difficulty    | Single Byte | 1 byte        | `0x02` | `02` |
-| Number        | Single Byte | 1 byte        | `0x0a` | `0a` |
-| GasLimit      | String      | 3 bytes       | `0x80 + 0x03 = 0x83` | `8347e7c4` |
-| GasUsed       | String      | 1 bytes       | `0x80 + 0x00 = 0x80` | `80` |
-| TimeStamp     | String      | 4 bytes       | `0x80 + 0x04 = 0x84` | `845b2228cb` |
-| ExtraData     | String      | 97 bytes      | `0xb7 + 0x01 = 0xb8`, `0x67` | `b861d78301080a846765746887676f31...ebcaba778c634132e5771f19c1e7f00` |
-| MixHash       | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a00000000000000000000000000000000000000000000000000000000000000000` |
-| Nonce         | String      | 8 bytes       | `0x80 + 0x08 = 0x88` | `880000000000000000` |
-| *Total*       | N/A         | 15, 583 bytes [Prefixes, Payload]       | `0xf7 + 0x02 = 0xf9`, `0x02\0x56` | `f90256[payload]` |
-
-Hashing this gives the block hash, in order to verify the signed hash the signature(s) must be extracted from _extraData_ field. Modifing the RLP encoded header however requires recalculating the overall RLP prefix and that of the _extraData_ field.
-
-Removing the
-
-| Field         | Type        | Length        | Prefix  | Example |
-| ------------- |:-----------:|:-------------:|:-------:| ------- |
-| ExtraData     | String      | 32 bytes      | `0xc0 + 0x20 = 0xe0` | `e0d78301080a846765746887676f312e392e33856c696e75780000000000000000` |
-| *Total*       | N/A         | 14, 518 bytes [Prefixes, Payload]       | `0xf7 + 0x02 = 0xf9`, `0x02\0x14` | `f90214[payload]` |
-
-Given any block header the RLP encoding is dependent upon the length of the arguments within each field. A number of fields are of a static length, meaning no matter what data is held it is encoded at the same length for each block. However there are five fields which cannot be expected to always have the same length in bytes:
-  * Difficulty [PoW or PoS only]
-  * Number
-  * GasLimit
-  * GasUsed
-  * Timestamp
-  * ExtraData [Istanbul Only]
-
-To recalculate the payload RLP encoding the _extraData_ field needs to be identifiable within the array. Consideration should however be given to the gas cost and thus it is not desirable to perform excessive calculation understanding the encoded header. It is preferential to "hard code" key indices of the array and recalculate the  prefixes accordingly.
-
-As the _extraData_, _mixHash_, and _nonce_ fields are all of known length it possible to identify the beginning of the _extraData_ field from the end of the array. For a Clique chain _extraData_ should begin `encodedHeader[encodedHeader.length-140]`, as the sum of the last three fields amounts to 140 bytes including prefixes.
+This specification defines the implementation of the above components for the Ion Stage 2: Phase 1 proof of concept.
 
 --------------------------------------------------------------------------------
 
-## State Handling
-In this section we will discuss the construction and verification of state transitions within a propagated set of data and assume that the validity of the information is handled by our validator set as defined above.
+## Ion Hub Contract
+The Ion hub contract is where all construction and verification of state transitions is carried out. This section details how given a valid propagated data set, validation is covered in a later section, state transitions are handled by the Ion hub.
 
 To verify the state of another chain we require being able to verify whether or not a specific transaction and thus it's related state transition actually took place. To do this we need all information pertaining to the contents of the block that we are attempting to generate a proof on.  The core data that is needed to prove any state transition on another Ethereum blockchain are:
   * Block Header (RLP encoding of the following array of items):
-      * Previous block hash
-      * State root hash
       * Tx root hash
       * TxReceipt root hash
   * Block Hash
@@ -278,55 +30,59 @@ RLP encoding and decoding methods will be handled by a [standard contract](https
 In future there are mentions of migrating the serialisation of blobs from RLP encoding to a [new method](https://ethresear.ch/t/blob-serialisation/1705) which we will have to account for. This also opens up the possibility of requiring contracts to support different serialisation methods for submitted data.
 
 ### Storing State
-
 In order to prove state of another chain, it first needs to exist on the chain.
 
 As noted above, we only need to submit:
   * Block Header
   * Block Hash
 
-Part of the design will be the signing of this data by a set of validators which is checked when submitted and is defined in the section above. We will assume that a set of signatures have signed the block hash being submitted and are being supplied with the block data submission. As we intend to be able to handle interoperation between multiple chains, the stored state will be differentiated between each chain by `id`. Another method would be to deploy a different state persistence contract per chain to interoperate with but may be harder to manage.
+Ion hub receives all blocks from validation contracts which has checked that the blocks submitted to it are valid. As long as a block has reached the Ion hub and is being persisted it is assumed to be valid and any state proofs made against it to be viable.
 
-We define a simple contract interface for submitting state:
+We define a simple contract interface for submitting state, which will be called by the validation contract as it registers and validates blocks:
 
-#### registerChain( chain_id )
+#### addChain( _id )
 ```
-Function: registerChain
-Purpose: Adds a new chain to persist the state of.
+Function: addChain
+Purpose: Adds a new chain to persist the state of, called when a new chain is registered to the validation contract.
 Arguments:
-  * chain_id (bytes32: unique hash identifying the peer chain on the contract)
+  * _id (bytes32: unique hash identifying the peer chain on the contract, typically the genesis hash)
 ```
 
-#### submitBlock ( chain\_id, block\_hash, block\_header )
+Once a chain has been added whenever the validation receives a new block and successfully validates it, the validation contract updates two separate mappings which persist the data required for a state transition verification.
+
+#### addBlockHash( _hash )
 ```
-Function: submitBlock
-Purpose: Submits block data about a chain identified by chain_id
-Arguments:
-  * chain_id (bytes32: unique hash identifying the peer chain to update state of)
-  * block_hash (bytes32: block hash of block being submitted)
-  * block_header (bytes: RLP encoded array of block header contents as defined above)
+Function: addBlockHash
+Purpose: Appends a hash to mapping of valid blockhashes to boolean, if a blockhash is true in this mapping it is considered valid
+Arguements:
+  * _hash (bytes32: hash of a specific block)
 ```
 
-Blocks may not be submitted sequentially and thus there could be a gap between submitted blocks to the contract. Since proofs only prove the existence of an item in one of the tries of a block header and are thereby block-specific, if a block was skipped and a later one was submitted but we require proving that a transaction occurred in the skipped block, we simply require that the block is submitted prior to attempting a proof. Since each block submission is not dependent on the existence of it's previous and therefore the block submission order is not a restriction, we can submit blocks in an arbitrary manner and still maintain that proofs are verified correctly.
+#### addBlockHeader( _hash, _txRootHash, _receiptRootHash )
+```
+Function: addBlockHeader
+Purpose: Appends the transaction and root hash to a mapping of block hash to struct, required for the state transition proofs
+Arguements:
+  * _hash (bytes32: hash of a specific block)
+  * _txRootHash (bytes32: transaction root hash of the block mapping)
+  * _receiptRootHash (bytes32: receipt root hash of the block mapping)
+```
+These functions are called by the validation header once it has successfully validated a block, ensuring Ion only persists the data of valid blocks.
 
 ### Construction of State Proofs
 
-To prove a state transition on one chain to perform an action on another we must be able to submit a proof of this transition occurring. This transition may be expressed as a transaction or as a receipt. Since world state is a product of applied state transitions of executed transactions, we cannot directly use this
-to construct a state proof. Instead we can tangibly extract a single transaction or receipt by hash and generate a proof that the item exists in its respective trie.
+To prove a state transition on one chain to perform an action on another we must be able to submit a proof of this transition occurring. This transition may be expressed as a transaction or as a receipt. Since world state is a product of applied state transitions of executed transactions, we cannot directly use this to construct a state proof. Instead we can tangibly extract a single transaction or receipt by hash and generate a proof that the item exists in its respective trie.
 
-With a submitted state, `block_hash` and `block_header`, we must construct a proof that can verify against this stored data. A correct proof must assert that:
+With a submitted state, `m_blockhash` and `m_blockheader`, we must construct a proof that can verify against this stored data. A correct proof must assert that:
   1. The specified item exists in the supplied trie
-  2. The supplied trie hashes to the correct root hash and therefore the
-  `block_hash`
+  2. The supplied trie hashes to the correct root hash and therefore the `m_blockhash`
 
 As noted above there are multiple pieces of data that must be submitted to prove a state transition:
   * The item being proven (transaction or tx receipt)
   * An RLP-encoded array of items of the respective trie
   * A merkle patricia trie path to the item
   * The root hash of the trie that the item belongs to
-  * The `block_hash` that the trie belongs to (to get the root hash)
-
---------------------------------------------------------------------------------
+  * The `m_blockhash` that the trie belongs to (to get the root hash)
 
 There is a multi-stage verification process of the proof. First the transaction is verified in the transaction trie, then the receipt of that transaction is verified in the receipt trie. Once these two have been verified, we must verify that the supplied RLP-encoded tries hashes to the correct root hash.
 
@@ -341,59 +97,58 @@ Requires:
   * Transaction to prove
   * RLP-encoded array of transaction trie
   * Path to transaction in trie
-  * `block_hash`
+  * `m_blockhash`
 
-Using the RLP-encoded array of transactions, we can reform the transactions by encoding the bytes and subsequently using a merkle patricia trie proof with the path provided, we can verify whether the provided transaction exists in the trie. By using `block_hash` to fetch the expected `block_header` data including the expected root hash of the transaction trie, we can verify if the constructed trie hashes to the expected root hash.
+Using the RLP-encoded array of transactions, we can reform the transactions by encoding the bytes and subsequently using a merkle patricia trie proof with the path provided, we can verify whether the provided transaction exists in the trie. By using `m_blockhash` to fetch the expected `m_blockheader` data including the expected root hash of the transaction trie, we can verify if the constructed trie hashes to the expected root hash.
 
-#### Tx Receipt Trie Proof
+#### Transaction Receipt Trie Proof
 Requires:
   * Receipt to prove
   * RLP-encoded array of receipt trie
   * Path to receipt in trie
-  * `block_hash`
+  * `m_blockhash`
 
-Using the RLP-encoded array of Tx receipts, we can reform the receipts by decoding the bytes and subsequently using a merkle patricia trie proof with the path provided, we can verify whether the provided receipt exists in the trie. By using `block_hash` to fetch the expected `block_header` data including the expected root hash of the receipt trie, we can verify if the constructed trie hashes to the expected root hash.
+Using the RLP-encoded array of Transaction receipts, we can reform the receipts by decoding the bytes and subsequently using a merkle patricia trie proof with the path provided, we can verify whether the provided receipt exists in the trie. By using `m_blockhash` to fetch the expected `m_blockheader` data including the expected root hash of the receipt trie, we can verify if the constructed trie hashes to the expected root hash.
 
 #### Trie Hash Proof
 Requires:
   * RLP-encoded array of transaction trie
   * RLP-encoded array of receipt trie
-  * `block_hash`
+  * `m_blockhash`
 
-Similarly to the above, we reconstruct our tries using the RLP-encoded versions of them. We then use these tries to produce the root hashes of them respectively and verify via RLP encoding that they are valid constituents of the stored block header. Again we fetch the expected block header via the `block_hash`. We define a contract interface for verification of state:
+Similarly to the above, we reconstruct our tries using the RLP-encoded versions of them. We then use these tries to produce the root hashes of them respectively and verify via RLP encoding that they are valid constituents of the stored block header. Again we fetch the expected block header via the `m_blockhash`. We define a contract interface for verification of state:
 
-#### transactionProof ( chain\_id, block\_hash, transaction, trie, path )
+#### CheckTxProof ( _id, _blockHash, _value, _parentNodes, _path )
 ```
-Function: transactionProof
+Function: CheckTxProof
 Purpose: Checks whether or not a transaction exists in the trie
 Arguments:
-  * chain_id (bytes32: unique hash identifying the peer chain to prove state of)
-  * block_hash (bytes32: block hash of block to prove state of)
-  * transaction (bytes32: transaction hash of transaction to prove)
-  * trie (bytes: RLP-encoded array of transaction trie)
-  * path (uint[]: Merkle patricia path of transaction in trie)
+    * param: _id (bytes32 Unique id of chain submitting block from)
+    * param: _blockHash (bytes32 Block hash of block being submitted)
+    * param: _value (bytes RLP-encoded transaction object array with fields defined as: )https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50
+    * param: _parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
+    * param: _path (bytes Byte array of the path to the node to be proven)
 ```
 
-#### receiptProof ( chain\_id, block\_hash, receipt, trie, path )
+#### CheckReceiptProof ( _id, _blockHash, _value, _parentNodes, _path )
 ```
-Function: receiptProof
+Function: CheckReceiptProof
 Purpose: Checks whether or not a receipt exists in the trie
 Arguments:
-  * chain_id (bytes32: unique hash identifying the peer chain to prove state of)
-  * block_hash (bytes32: block hash of block to prove state of)
-  * receipt (bytes32: transaction hash of tx receipt to prove)
-  * trie (bytes: RLP-encoded array of receipt trie)
-  * path (uint[]: Merkle patricia path of receipt in trie
+    * param: _id (bytes32 Unique id of chain submitting block from)
+    * param: _blockHash (bytes32 Block hash of block being submitted)
+    * param: _value (bytes RLP-encoded transaction object array with fields defined as: https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50)
+    * param: _parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
+    * param: _path (bytes Byte array of the path to the node to be proven)
 ```
-#### trieHashProof ( chain\_id, block\_hash, transaction\_trie, receipt\_trie )
+#### CheckRootsProof ( _id, _blockHash, _txNodes, _receiptNodes )
 ```
-Function: trieHashProof
+Function: CheckRootsProof
 Purpose: Checks whether the tries encode to the expected block header
-Arguments:
-  * chain_id (bytes32: unique hash identifying the peer chain to update state of)
-  * block_hash (bytes32: block hash of block to prove state of)
-  * transaction_trie (bytes: RLP-encoded array of transaction trie)
-  * receipt_trie (bytes: RLP-encoded array of receipt trie)
+    * param: _id (bytes32 Unique id of chain submitting block from)
+    * param: _blockHash (bytes32 Block hash of block being submitted)
+    * param: _txNodes (bytes RLP-encoded relevant nodes of the Tx trie)
+    * param: _receiptNodes (bytes RLP-encoded relevant nodes of the Receipt trie)
 ```
 
 Although the mechanism above describes a way for a native chain to assert a state transition of a foreign chain, we must allow a way for any action that requires a proof of a state transition on another chain to define an explicit dependence on the exact state transition expected. This is to prevent the execution of an action via the submission of a state proof of an unrelated state transition on the foreign chain.
@@ -809,37 +564,260 @@ In this architecture, the resulting sequence flow of interaction would be more a
 
 With the specification, we can thus follow a guideline by which we can construct events and functional contracts that consume events to allow the development of Ion protocol-compliant contracts where any function can be programmed to interoperate with the events of another chain.
 
+
+## Validation Module
+In order to transact value across to independent blockchains, named A and B, we want to be able to verify the state of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. Indeed for chain A to be accessed on chain B an actor must pass the state to the corresponding chain and store it.
+
+This presents two separate problems:
+  1. Through what mechanism does chain A become aware of the state of chain B?
+  2. Once chain A is aware of chain B how do we achieve consensus of the passed state?
+
+When a block is mined it is validated through the core consensus mechanism through which its chain operates. This means if a block is mined it can be considered as valid. Any solution proposed should leverage the core consensus mechanism of the chain from which state is being passed.
+
+For the initial phase 1 of Ion stage 2 the consensus mechanism used will be Clique Proof-of-Authority. Using Clique allows for simple management of the validator set and verification of a block given the honesty of the validator set.
+
+### Validators
+Given there are two separate blockchains A and B, named the native and foreign chains respectively. Updating the native chain with that of the foreign required taking a block that has been mined and then storing it on the native chain. However the native chain must be able to identify if the block being updated was indeed mined on the foreign chain.
+
+#### Assumptions
+  * Initialisation of the validator set is trusted
+  * Clique Proof of Authority is the consensus mechanism used
+  * Anyone can submit a block across chains
+
+### State Update
+For chain A to receive the state of chain B, the data must cross the air gap that exists between the chains. As is discussed in following sections this state is verified through the passing of an entire block header. This can be passed as a simple data structure. The key issue is the verfication that this block is valid.
+
+It is expected that the Actors who pass this state are simply individuals who wish to make a claim against an occurrence on another blockchain. This is currently unincentivised and permissionless. The only assumption is that the are able to submit commands to each blockchain.
+
+### Specification
+Forgoing the initialisation of the validator set, an initial strawman of the validation mechanism is proposed:
+![PlantUMl model](http://www.plantuml.com/plantuml/svg/VOv1JuD048NlyoicU6aFJQg9bnwQWWVbHaBqqZHcocxR3J1BTWUj_rvsKMbDb0E1_Txxzcsya9E-RS3NXZjor691JanbEc8fI2d3HxnRNl3Cdh_FRvS0Utl6vE54XZ5De9lAMAP87fDII3HcromVMMuv0SqA1mi0LM8T5YDAmqzovSz--RF9Vs4P-el5zkO-FhlrEkHMk7tKWll6LZKkq1uEM0NbBgRNOSuAVRzlZMGXCul9xMuES7Isxx2C32C4eERh4ut75sgCWZnwok3fEqMYuwpHyqJ-D0y3O_6PQxRlFFP8h8Dysk3qctOocz8_AKmRfqbze3T7rkhVKa5EiuHhaQtWmVQiq32sht7FQG3Q_sc0pV3ks-OJ)
+
+The Actor is present on two separate blockchains A and B. Having transacted on chain B the Actor now needs to make a claim against this transaction on chain A. To do so the Actor needs to update chain A with the state of chain B.
+
+Using a proof of authority consensus mechanism, specifically Clique, blocks automatically contain the signature of the block sealer - where the sealer is the equivalent of miner in a proof of work chain. In order to validate that a block submitted is indeed valid, within the limitations of proof of authority, the signature of the submitted block must be verified. The signature is contained in last 65 bytes of the extraData field. The recovered signature from this hash must the be on the whitelist of pre-approved validators.
+
+As the block will contain a signature automatically the Actor must simply request the block they need from chain B and submit it to the Ion contract on chain A. The Ion contract contains a whitelist of validators who can submit blocks. The smart contract appends the block to a list of valid blocks if the signature is valid, else it simply rejects the block.
+
+#### Ion Contract
+```
+contract Ion {
+
+    struct ProposedValidators {
+      uint64 votes;
+      bool flag;
+    }
+
+    struct BlockHeader {
+        bytes32 prevBlockHash;
+        bytes32 stateRootHash;
+    }
+
+    mapping (bytes32 -> BlockHeader) m_blockhashes;
+    mapping (address -> ProposedValidators) m_proposals;
+
+    address[] public m_validators;
+
+    uint64 m_epoch;
+    uint64 m_latestBlock;
+    uint64 m_threshold;
+
+    constructor(address[] validators, uint64 epoch) public {
+        m_validators = validators;
+        m_epoch = epoch;
+        m_threshold = floor(validators.length()/2) + 1;
+    }
+
+    function SubmitBlock(bytes rlpBlockHeader, bytes signature) {
+        ...
+    }
+
+    function countVotes(address proposer, bool vote) {
+        ...
+    }
+
+}
+```
+#### Properties
+
+##### ProposerValidators
+As part of a mapping ProposerValidators maintains the number of votes a specific address has received and a flag indicating whether it is to be added or removed.
+
+##### BlockHeader
+In BlockHeader the parent and state hashes of a submitted block are maintained. This is used to ensure that blocks are submitted sequentially as a block can only be submitted if the parent hash in this structure is found in the `m_blockhashes` mapping.
+
+##### m_blockhashes
+A mapping that maintains the block hash and the minimum header information required to create a list of valid blocks.
+
+##### m_proposals
+The addresses are mapped to the struct which stores the votes to add or remove the specific address.
+
+##### m_validators
+Array containing all active validators, which is referenced whenever a block is verified.
+
+##### Additional Properties
+  * `m_epoch` epoch length of the chain, defines the period over which validator proposals are valid.
+  * `m_latestBlock` used to measure how far into an epoch the contract is.
+  * `m_threshold` number of signatures needed to add or remove a validator.
+
+
+#### Functions
+For the initial strawman concept the smart contract will require the following functions.
+
+##### eth.getBlock()
+```
+Function: eth.getBlock()
+Purpose: Should return a signed block. A signed hash is stored in the final 65 bytes of the extraData field, fixed as signatures are based on the standard secp256k1 curve
+Arguments:
+  * blockNumber (uint64: number of the block you want)
+```
+This function exists already as a standard feature of the geth interface.
+
+##### SubmitBlock()
+```
+Function: submitBlock
+Purpose: Validates a submitted block, needs to recreate the signed hash using the submitted block then perform a verification of the signature used.
+Arguments:
+  * block (bytes: rlp encoded block)
+  * signature (bytes: signed block hash as defined by Clique, extraData[extraData.length-65:])
+```
+Blocks should be submitted RLP encoded in the following ordering:
+```
+{  
+    header.ParentHash,
+    header.UncleHash,
+    header.Coinbase,
+    header.Root,
+    header.TxHash,
+    header.ReceiptHash,
+    header.Bloom,
+    header.Difficulty,
+    header.Number,
+    header.GasLimit,
+    header.GasUsed,
+    header.Time,
+    header.Extra,
+    header.MixDigest,
+    header.Nonce
+}
+```
+In order to extract both the block hash and the hash that is signed by the PoA validators this RLP encoded list needs to be manipulated. The block should arrive as a RLP encoded list with the form:
+```
+[prefix, length, payload]
+```
+The prefix is `0xf7` plus the length in bytes of the length of the payload in binary form, i.e. if the payload is length `532` giving `0000001000010100` in binary which has length 2 in bytes. Given `0xf7 = 247` in decimal `247 + 2 = 249 = 0xf9` converted into hex.
+
+Continuing using a payload with length `532` the length is the hexadecimal encoding `0214`.
+
+This RLP encoded block header is hashed using keccak256 which gives the block hash. Subsequently the signature hash, the hash which validators sign to authenticate a block, needs to be extracted. This hash is created through a slight modification of the block header:
+```
+{  
+    header.ParentHash,
+    header.UncleHash,
+    header.Coinbase,
+    header.Root,
+    header.TxHash,
+    header.ReceiptHash,
+    header.Bloom,
+    header.Difficulty,
+    header.Number,
+    header.GasLimit,
+    header.GasUsed,
+    header.Time,
+    header.Extra[:len(header.Extra)-65],
+    header.MixDigest,
+    header.Nonce
+}
+```
+To do this the original passed header needs to be modified, firstly extracting the signed hash `header.Extra[len(header.Extra)-65:]`.
+
+Creating v, r, and s from the hash of the above block data a recovery against the `header.Extra[len(header.Extra)-65:]` can be performed. The public key recovered should exist within the list of validators. However for a given round the validator can only submit once.
+
+Submitted blocks should be rejected if:
+  * The signature recovered does not belong to a validator in the whitelist
+  * The signatory has exceed their limit of blocks signed for a given round
+  * ParentHash is not found in the BlockHeader mappings
+
+If a block is successfully validated two things should happen:
+ * Block is appended to the state history of the foreign chain
+ * The vote for addition or removal of validators should be tallied
+
+Therefore the list of validators for subsequent epochs will be known prior to the subsequent epochs beginning.
+
+Votes for addition or removals are carried out using repurposed fields in the header. The address of the validator would be contained in the _miner_ block and the indication whether they are to be added or removed indicated through setting the _nonce_ field to 0 or 0xFFFF to add or remove respectively. This should be submitted to the _countVotes()_ function.
+
+##### countVotes()
+In order to add or remove validators each block proposal can be accompanied by a vote for the addition or removal of a validator. When a block is submitted the address of the proposal will be given to _countVotes()_ which appends the address to the _ProposedValidators_ mapping. The function appends validators to the list if the threshold is passed, updating the threshold, and resets the mapping at the beginning of each new epoch.
+
+##### Ion Constructor
+```
+Function: Constructor
+Purpose: Takes an array of addresses and adds them to a mapping which represents the whitelist of validators. Called on initialisation and whenever the group is to be updated.
+Arguments:
+  * validators (address[]: array of the addresses of the approved validators)
+  * epoch (uint64: length of epochs in blocks)
+Notes: Internal function only.
+```
+This should be the contract constructor and thus accessed only by the _trusted_ contract owner.
+
+### Problems and Attacks
+Listed are a number of issues when using clique.
+
+#### Finality
+Clique sacrifices consistency over availability. During any given round block sealers can propose a block in any given order it is possible that two separate proposers submit a block at the same time. This would create a small fork in the chain which should be solved using the GHOST protocol, however this would not prevent somebody from submitting an 'incorrect' block to the Ion contract.
+
+PBFT/Istanbul should not suffer from this issue.
+
+#### Validator Set Update
+Clique allows additional validators to be added or removed from the validator set using a voting system. Validator sets are valid for a prescribed epoch, the start of an epoch does not require any knowledge of previous state. Validators active during the epoch are able to propose an addition or removal from the validator set, requiring `floor((SIGNER_COUNT/2) + 1)` of the set to agree.
+
+Given N validators and M rounds, giving an epoch of length M*N blocks, validators can vote each time they propose a block. Changes to the set are conducted at the start of every new epoch.
+
+However an edge case whereby removing a validator reduces the threshold which spurs a cascade of removals.
+
+#### RLP Encoding in Solidity
+To verify a block it is passed RLP encoded into solidity as a `bytes`. Given a standard clique block we can be assured it has the form `[prefix, length, payload]`. The payload is of the form:
+
+| Field         | Type        | Length        | Prefix  | Example |
+| ------------- |:-----------:|:-------------:|:-------:| ------- |
+| ParentHash    | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a0cc97e24be8f595ece94c345c88b178e395befbdf4590d861f85fad856630f5e9` |
+| UncleHash     | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a01dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347` |
+| Coinbase      | String      | 20 bytes      | `0x80 + 0x14 = 0x94` | `940000000000000000000000000000000000000000` |
+| Root          | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a0db37435caa1fca7e1aa5b4da1c69fdf1d127232519eb3b1b5069825e6c62f5dc` |
+| TxHash        | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a056e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421` |
+| ReceiptHash   | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a056e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421` |
+| LogsBloom     | String      | 256 bytes     | `0xb7 + 0x02 = 0xb9`, `0x01\0x00` | `b90100000000000000000000000000...000000000000000000000000000000000` |
+| Difficulty    | Single Byte | 1 byte        | `0x02` | `02` |
+| Number        | Single Byte | 1 byte        | `0x0a` | `0a` |
+| GasLimit      | String      | 3 bytes       | `0x80 + 0x03 = 0x83` | `8347e7c4` |
+| GasUsed       | String      | 1 bytes       | `0x80 + 0x00 = 0x80` | `80` |
+| TimeStamp     | String      | 4 bytes       | `0x80 + 0x04 = 0x84` | `845b2228cb` |
+| ExtraData     | String      | 97 bytes      | `0xb7 + 0x01 = 0xb8`, `0x67` | `b861d78301080a846765746887676f31...ebcaba778c634132e5771f19c1e7f00` |
+| MixHash       | String      | 32 bytes      | `0x80 + 0x20 = 0xa0` | `a00000000000000000000000000000000000000000000000000000000000000000` |
+| Nonce         | String      | 8 bytes       | `0x80 + 0x08 = 0x88` | `880000000000000000` |
+| *Total*       | N/A         | 15, 583 bytes [Prefixes, Payload]       | `0xf7 + 0x02 = 0xf9`, `0x02\0x56` | `f90256[payload]` |
+
+Hashing this gives the block hash, in order to verify the signed hash the signature(s) must be extracted from _extraData_ field. Modifing the RLP encoded header however requires recalculating the overall RLP prefix and that of the _extraData_ field.
+
+Removing the
+
+| Field         | Type        | Length        | Prefix  | Example |
+| ------------- |:-----------:|:-------------:|:-------:| ------- |
+| ExtraData     | String      | 32 bytes      | `0xc0 + 0x20 = 0xe0` | `e0d78301080a846765746887676f312e392e33856c696e75780000000000000000` |
+| *Total*       | N/A         | 14, 518 bytes [Prefixes, Payload]       | `0xf7 + 0x02 = 0xf9`, `0x02\0x14` | `f90214[payload]` |
+
+Given any block header the RLP encoding is dependent upon the length of the arguments within each field. A number of fields are of a static length, meaning no matter what data is held it is encoded at the same length for each block. However there are five fields which cannot be expected to always have the same length in bytes:
+  * Difficulty [PoW or PoS only]
+  * Number
+  * GasLimit
+  * GasUsed
+  * Timestamp
+  * ExtraData [Istanbul Only]
+
+To recalculate the payload RLP encoding the _extraData_ field needs to be identifiable within the array. Consideration should however be given to the gas cost and thus it is not desirable to perform excessive calculation understanding the encoded header. It is preferential to "hard code" key indices of the array and recalculate the  prefixes accordingly.
+
+As the _extraData_, _mixHash_, and _nonce_ fields are all of known length it possible to identify the beginning of the _extraData_ field from the end of the array. For a Clique chain _extraData_ should begin `encodedHeader[encodedHeader.length-140]`, as the sum of the last three fields amounts to 140 bytes including prefixes.
+
 --------------------------------------------------------------------------------
 
 ## Open Issues
-
-### Proof of Liveness
-
-The concepts discussed allow us to prove any state transition on one chain to another through the submission of block information. The very obvious caveat here though is that there is no guarantee the last submitted data is indeed the latest data available from the other chain. A mismatch between what is communicated across chains may arise due to delay in propagation or simply because there lacks a mechanism to ensure that all new blocks are updated to the other as soon as available. This introduces a liveness issue where the submitted state of another chain may not mirror it's actual live state. This could be utilised to exploit users on another chain to act upon old information.
-
-As such we would intend to introduce a method to protect against actions based on stale information. Possibilities include:
-* Incentivisation scheme to encourage the propagation of block data as soon as available
-* Mechanism to request live verification
-* Allow a chain to hold metadata about another to measure the relative liveness of currently held state
-
-This issue is relevant to all angles of the design and will require more research and understanding of our problem to form more informed opinions about how this issue could be tackled.
-
-### Governance of Validator set
-
-Up until this point we have assumed that propagation of state should remain trustless which is achieved by signing this state by a set of trusted parties. We've simplified the scheme to assume that any state being passed is valid if a superset of these validators sign off on it and that changing the threshold of the superset or the set of validators itself would require the signatures of a superset. However there are a number of complications that have been omitted in the simplification of the mechanism.
-
-The initiation of a trusted set of validators is the foremost question. There must be a way for a chain to know about the validator set initially without risk of contamination or forgery.
-
-Another question is the long-term governance of validators. How can we assert that there is no way to maliciously manipulate the set of validators over time? How do we seamlessly and trustlessly perform an update of validators?
-
-The areas of research include consensus mechanisms, signature schemes and general problems in distributed systems.
-
-### Forming the Problem Statement
-
-As our exposure to this problem is still fairly fresh, our understanding and scope of the problem is narrow. This constricts our view of the problem (and other possible future vulnerabilities) and the range of possible ways to tackle them. As such we believe that understanding both our problem and the space better is paramount in being able to develop a more comprehensive picture on:
-* Our design contraints
-* Our intended core function
-* Scope of future
-* Avenues for vulnerability
-
-which in tandem can aid us in formulating a more distinct problem statement around which we can elegantly design our mechanism.

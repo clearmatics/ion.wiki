@@ -44,7 +44,7 @@ Alice calls `registerChain()` which adds the chain to the Validation module and 
 The Ion module now persists the data of the first block of chain B, to which subsequent blocks can be appended.
 
 ### Step 2. Execute Function Trigger
-Continuous execution requires the development of sibling contracts. One contract which emits an event on the chain of which the state is being propogated and the second which will consume this event.
+Continuous execution requires the development of sibling contracts. One contract which emits an event on the chain of which the state is being propagated and the second which will consume this event.
 
 Alice wishes to consume the event created by the `emit()` however first this must be included in a block on chain B.
 
