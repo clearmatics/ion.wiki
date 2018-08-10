@@ -33,8 +33,23 @@ In future there are mentions of migrating the serialisation of blobs from RLP en
 In order to prove state of another chain, it first needs to exist on the chain.
 
 As noted above, we only need to submit:
-  * Block Header
+  * Block Header:
+    - Transaction Root Hash
+    - Receipt Root Hash
   * Block Hash
+
+Blockheader and blockhash are stored separately, for ease of use, in two mappings:
+#### m_blockhashes
+```
+Function: m_blockhashes
+Purpose: Persists blockhashes against a boolean, allowing simple verification that a block is valid
+```
+
+#### m_blockheaders
+```
+Function: m_blockheaders
+Purpose: Persists block header information reuqired for state proofs in mapping fo block hash to struct
+```
 
 Ion hub receives all blocks from validation contracts which has checked that the blocks submitted to it are valid. As long as a block has reached the Ion hub and is being persisted it is assumed to be valid and any state proofs made against it to be viable.
 
@@ -167,10 +182,10 @@ Once all verification procedures are completed, we can proceed to executing any 
 
 --------------------------------------------------------------------------------
 
-### Specification
+### Ion Hub Overview
 
 An end to end proof of state transition consists of different discrete steps:
-![PlantUML model](http://www.plantuml.com/plantuml/svg/nLCzQyCm4DtrAmvFAIIGTinGuff23HsCwx7BnRx48evaf7FmpwzasQaJwCVKGWBHkvVtSK9RosYuEpN27gLgqU09CeV8KhQeECEgake03-lP_4dt4tw_5W9BrWOoG0jHPdIhBPb8Y9tk8Kfgb0hYIBIVcf0Er5IhQpWPuBXagHKaMh5nof4WLO7JcdpYYQMzIGQhHqXX0s_TxYGPTeqkZoA6rJia5zI5qli5zqlWFjUQbv2_PaLV64aUof3h9HWgIRPy-N4Xvk4SsECm_6KmUq5Rt_biyenC48k3qLqxTnR95CSTprJqNqLfRrM3r202xbCOL1Q7_OXaAfxKL1v3mrcCLAIm6brpibt3egBP51iUySselqVPK1Monh1nJSzas6z_-DwK69Uo-6bhloisal-xb0_hyot2tLoL-lvU984dsRzk4FoysdDFPSSKNe-pTCEvT2p4ra7kdNy0)
+![PlantUML model](./images/state-proof-overview.png)
 
 The proof of state transitions are captured by the three proof steps as noted in the section above. However, in order to execute an action that has a requirement or dependence on a specific state transition, it is necessary to be able to define the set of conditions under which the action will execute. This condition will be a description of the expected state transition on the foreign chain and the proof of which will become the trigger of the condition-bound execution.
 

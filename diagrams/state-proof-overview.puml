@@ -1,0 +1,44 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Chain A"
+participant VA as "Validation"
+participant IA as "Ion"
+participant CA as "FunctionExecution"
+end box
+
+actor AA as "Alice"
+
+
+== State Transition Proof ==
+group Verify and Execute
+    VA -> IA: addBlockHeader()
+    VA -> IA: addBlockHash()
+    AA -> CA: verifyAndExecute(id, blockHash, functionTrigger, path, tx, txNodes, receipt, receiptNodes, expectedAddr)
+    group Proof of Trie Roots
+        CA -> IA : CheckRootsProof(id, blockHash, txNodes, receiptNodes)
+        
+        group Failure: Patricia Trie Proof Fails
+        IA -> CA : revert()
+        end
+    end
+    group Proof of Transaction Roots
+        CA -> IA : CheckTxProof(id, blockHash, tx, txNodes, path)
+        
+        group Failure: Proof Failed
+        IA -> CA : revert()
+        end
+    end
+    group Proof of Receipt Roots
+        CA -> IA : CheckReceiptProof(id, blockHash, receipt, receiptNodes, path)
+        
+        group Failure: Proof failed
+        IA -> CA : revert()
+        end
+    end
+    CA -> CA: executeFunction()
+
+end
+@enduml
