@@ -47,6 +47,11 @@ group Register Validation Chain
 
 end
 
+== Execute Trigger Function ==
+group Execute Trigger Event
+    CB -> CB: emit(functionTrigger)
+end
+
 == Submit Blocks to Validation ==
 AA -[#555555]->> SB: [get block]
 group Validate Block
@@ -61,11 +66,6 @@ group Validate Block
 end
 
 == Verify and Execute Function ==
-group Execute Trigger Event
-    CB -> CB: emit(functionTrigger)
-end
-
-
 group Verify and Execute
     AA -> CA: verifyAndExecute(id, blockHash, functionTrigger, path, tx, txNodes, receipt, receiptNodes, expectedAddr)
     group Proof of Trie Roots
@@ -89,7 +89,7 @@ group Verify and Execute
         IA -> CA : revert()
         end
     end
-    CA -> CA: ExecuteFunction()
+    CA -> CA: executeFunction()
 
 end
 @enduml
