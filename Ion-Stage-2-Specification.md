@@ -23,6 +23,11 @@ To verify the state of another chain we require being able to verify whether or 
 
 The Ion hub persists all block headers and hashes of valid blocks which can then be used by contracts to verify a state transition has occured on another blockchain.
 
+An end to end proof of state transition consists of different discrete steps:
+![PlantUML model](./images/state-proof-overview.png)
+
+
+
 ### Storing State
 In order to prove state of another chain, it first needs to exist on the chain.
 
@@ -170,16 +175,13 @@ To achieve this, we will require a number of assertions:
 
 These assertions will outline the fundamental requirements of a contract that will be interoperable with the Ion protocol.
 
---------------------------------------------------------------------------------
+#### Summary
 
 Once all verification procedures are completed, we can proceed to executing any contract function desired. By allowing an arbitrary interface to verify state of another chain, we can allow the development of smart contracts to utilise the binding to external state in a powerful way. By requiring a user to provide a proof before being able to execute a function, we tie the state of one chain to that of another mimicking the finality of state on which traditional transactions are based on. As such we enable generic cross-chain interoperation on a large scale.
 
 --------------------------------------------------------------------------------
 
 ### Ion Hub Overview
-
-An end to end proof of state transition consists of different discrete steps:
-![PlantUML model](./images/state-proof-overview.png)
 
 The proof of state transitions are captured by the three proof steps as noted in the section above. However, in order to execute an action that has a requirement or dependence on a specific state transition, it is necessary to be able to define the set of conditions under which the action will execute. This condition will be a description of the expected state transition on the foreign chain and the proof of which will become the trigger of the condition-bound execution.
 
