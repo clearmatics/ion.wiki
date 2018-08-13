@@ -14,7 +14,7 @@ Ion stage 1 explored how value could be exchanged atomically across separate tur
 In this article we explore the problems associated with these atomic transactions. starting with a very basic one-way exchange which only works if both parties behave, followed by a description of potential solutions.
 
 ## One-Way Exchange
-[[images/state_machine_ion_stage_1_improvement2.png]]
+[[images/state_machine_ion_stage_1_improvement.png]]
 
 In the one-way exchange it is not possible for neither Alice or Bob to withdraw the funds of the other without depositing their own funds. The happy path flow is:
 

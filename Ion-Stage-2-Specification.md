@@ -15,19 +15,13 @@ This specification defines the implementation of the above components for the Io
 ## Ion Hub Contract
 The Ion hub contract is where all construction and verification of state transitions is carried out. This section details how given a valid propagated data set, validation is covered in a later section, state transitions are handled by the Ion hub.
 
-To verify the state of another chain we require being able to verify whether or not a specific transaction and thus it's related state transition actually took place. To do this we need all information pertaining to the contents of the block that we are attempting to generate a proof on.  The core data that is needed to prove any state transition on another Ethereum blockchain are:
-  * Block Header (RLP encoding of the following array of items):
-      * Tx root hash
-      * TxReceipt root hash
-  * Block Hash
+To verify the state of another chain we require being able to verify whether or not a specific transaction and thus it's related state transition actually took place. Verification of state transistions consists of a number of Patricia Trie proofs against the transaction and receipt roots contain in a specific block. The data needed to prove any state transition on another Ethereum blockchain are:
+* Block Header (RLP encoding of the following array of items):
+    * Tx root hash
+    * TxReceipt root hash
+* Block Hash
 
-By transmitting the above data about one chain to another we can then use it to prove the existence of any state transition.
-
-Talks of using the world state trie and using proofs to a specific state leaf in this trie to minimise data passed looks to be infeasible.
-
-RLP encoding and decoding methods will be handled by a [standard contract](https://github.com/androlo/standard-contracts/blob/master/contracts/src/codec/RLP.sol).
-
-In future there are mentions of migrating the serialisation of blobs from RLP encoding to a [new method](https://ethresear.ch/t/blob-serialisation/1705) which we will have to account for. This also opens up the possibility of requiring contracts to support different serialisation methods for submitted data.
+The Ion hub persists all block headers and hashes of valid blocks which can then be used by contracts to verify a state transition has occured on another blockchain.
 
 ### Storing State
 In order to prove state of another chain, it first needs to exist on the chain.
