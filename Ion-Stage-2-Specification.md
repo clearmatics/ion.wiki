@@ -5,9 +5,9 @@ For a general overview of the framework please see the [Ion Stage 2 architecture
 
 The Ion Interoperability Framework contains three components:
 * Ion Hub Contract
-* Modular Validation
 * Ion Framework Contracts
-
+* Modular Block Validation
+ 
 This specification defines the implementation of the above components for the Ion Stage 2: Phase 1 proof of concept.
 
 --------------------------------------------------------------------------------
@@ -23,9 +23,8 @@ To verify the state of another chain we require being able to verify whether or 
 
 The Ion hub persists all block headers and hashes of valid blocks which can then be used by contracts to verify a state transition has occured on another blockchain.
 
-An end to end proof of state transition consists of different discrete steps:
+The generic flow of an interaction with the Ion hub contract is depicted below:
 ![PlantUML model](./images/state-proof-overview.png)
-
 
 
 ### Storing State
@@ -175,17 +174,97 @@ To achieve this, we will require a number of assertions:
 
 These assertions will outline the fundamental requirements of a contract that will be interoperable with the Ion protocol.
 
-#### Summary
+#### Ion Contract Overview
 
+The Ion contract interface is the contract that holds the state about another chain. This contract will be the interface through which action contracts will verify their proofs against before performing any action. We intend for the Ion contract to hold state of an arbitrary number of chains and for any action contract to consume events from any relevant chain to them to perform actions. As such, we specify some characteristics that the Ion contract must fulfill:
+* Contract must be able to hold state of multiple chains
+* Contract must define functions that allow the submission of state
+* Contract must define functions that allow action contracts to prove state against
+* Contract must be able to identify peer chains by unique id
+
+We define a specification of a basic Ion contract below:
+
+```
+contract Ion {
+
+    bytes32 chainId;
+    bytes32[] registeredChains;
+
+    struct BlockHeader {
+        bytes32 txRootHash;
+        bytes32 receiptRootHash;
+    }
+
+    
+    mapping (bytes32 => bool) public chains;
+    mapping (bytes32 => bool) public m_blockhashes;
+	mapping (bytes32 => BlockHeader) public m_blockheaders;
+
+    constructor(bytes32 id) public {
+        chainId = id;
+    }
+
+    function addChain(bytes32 id) {
+        ...
+    }
+
+    function CheckTxProof() {
+        ...
+    }
+
+    function CheckReceiptProof() {
+        ...
+    }
+
+    function CheckRootsProof() {
+        ...
+    }
+}
+```
+
+##### Properties
+
+###### BlockHeader
+This defines a structure that we will use to persist block header data submitted. As this data will be passed RLP-encoded, once decoded, it will be populated into this struct for ease of access.
+
+###### chainId
+This variable stores the `id` of the current chain that this contract is deployed to. This is used to identify this chain to other chains being interoperated with.
+
+###### registeredChains
+This is an array of `id`s of other chains that have been registered and will be interoperated with. Only implemented to allow users to query what chains are registered with the contract.
+
+###### m_blockhashes
+This defines a mapping between submitted blockhashes and a boolean. Should return `true` when block has been submitted to the Ion hub via a validation contract.
+
+###### m_blockheaders
+This defines a mapping between submitted valid blockhashes and a struct `BlockHeader` that persists the data required to perform a state transition proof.
+
+##### Functions
+
+###### constructor
+Takes an `id` upon contract deployment that will be used to identify the target chain to other peer chains. This value must be checked by the contract deployer to ensure no other chain uses the specified `id` prior to deployment.
+
+###### addChain
+This function takes an `id` and adds it to the list `registeredChains` and mapping `chains` to keep a record of all other chains to be interacted with. If a chain is not included, block cannot be submitted for it nor can proofs be made.
+
+###### CheckTxProof
+This function should be called by an event consumption contract. An expected Tx will be provided and the rest of the proof which will be used to check against the known information about the specified block. Will return a boolean on whether the verification succeeded or not.
+
+###### CheckReceiptProof
+This function should be called by an event consumption contract. An expected receipt will be provided and the rest of the proof which will be used to check against the known information about the specified block. Will return a boolean on whether the verification succeeded or not.
+
+###### CheckRootsProof
+This function should be called by an event consumption contract. The proposed tx and receipt roots will be provided and checked if they exist in the specified block header
+
+#### Summary
 Once all verification procedures are completed, we can proceed to executing any contract function desired. By allowing an arbitrary interface to verify state of another chain, we can allow the development of smart contracts to utilise the binding to external state in a powerful way. By requiring a user to provide a proof before being able to execute a function, we tie the state of one chain to that of another mimicking the finality of state on which traditional transactions are based on. As such we enable generic cross-chain interoperation on a large scale.
 
 --------------------------------------------------------------------------------
 
-### Ion Hub Overview
+## Ion Framework Contracts
+The proof of state transitions are captured by the three proof steps as noted in the section above. However, in order to execute a function that has a requirement or dependence on a specific state transition, it is necessary to be able to define the set of conditions under which the function will execute. This condition will be a description of the expected state transition on the foreign chain, the proof of which will become the trigger of the condition-bound execution.
 
-The proof of state transitions are captured by the three proof steps as noted in the section above. However, in order to execute an action that has a requirement or dependence on a specific state transition, it is necessary to be able to define the set of conditions under which the action will execute. This condition will be a description of the expected state transition on the foreign chain and the proof of which will become the trigger of the condition-bound execution.
-
-We construct the condition to be a 'consumable' event emitted from a foreign chain. The event must be implemented in a certain structure to allow capability for consumption for interoperability purposes. This event must possess the following characteristics:
+We construct the condition to be a 'consumable' event emitted from a foreign chain. The event must be implemented with a specific interface to allow capability for consumption for interoperability purposes. This event must possess the following characteristics:
 1. Allow specifying of origin and destination chain
 2. Allow specifying of origin contract address
 3. Allow inclusion of arbitrary parameters as metadata
@@ -201,26 +280,26 @@ Characteristic `4` allows us to ensure that an event can only become the trigger
 Characteristic `5` allows us to ensure that all events are unique and to assert that identical events emitted from different valid transactions are actually different events. This will minimise problems associated with characteristic `4` and others.
 
 
-There are three main components of the mechanism that require specifications for them to integrate with each other.
-
+There are four components of the framework contracts that require specifications to allow interoperability:
 * Consumable Event API
-* Action Contract
-* Ion Contract
+* Event Consumption Contract
+* Event Emission Contract
+* Ion Hub Contract
 
-The consumable event API defines a structure for events that will be compatible for consumption. This specification should be followed when designing and developing other contracts that intend to be used to interoperate with.
+The consumable event API defines a structure for events that will be compatible for consumption. This specification should be followed when designing and developing other contracts that intend to be used for cross-chain interoperation.
 
-The action contract definition describes the interface via which any contract that consumes events to perform events should implement. It outlines the core functionalities that must be included and defined when building contracts that intend to inteoperate with another chain. Contracts implementing this may be drastically different but must adhere to the core parts of what is defined here.
+The event consumption contract definition describes the interface via which any contract that requires state transition proofs to execute should implement. It outlines the core functionalities that must be included and defined when building contracts that intend to inteoperate with another chain. Contracts implementing this may be drastically different but must adhere to the generic designed pattern as is defined in this document.
 
-The Ion contract definition describes the core functionalities required to store state about another chain and make proof verifications against it. This should typically not veer far from what is being defined here and it intends to describe a simple storage of state and verification mechanism that should allow any action contract to interact with for proofing.
+The event emission contract must reflect the consumption contract.
 
+The Ion hub contract definition describes the core functionalities required to store state about another chain and make proof verifications against the stored state.
 
-#### Consumable Event API
-
+### Consumable Event API
 For events to be compatible for consumption and usable as part of the Ion protocol, we must define a detailed construct that should describe all the necessary components to allow an event to be consumed successfully across chains.
 
-From the requirements listed above, `1` through `3` are fairly self-explanatory to implement as they already define the type of data required to be included.
+From the requirements listed above, `1, 2` and `3` are fairly self-explanatory to implement as they already define the type of data required to be included.
 
-Requirements `4` and `5` are somewhat relevant to each other but are more complex. `4` requires us to be able to ensure that if this event is consumed by a contract on another chain, that we can prevent consuming it again. This means that we either give each event a unique identifier to separate each emission or track when the events were emitted to discern which events have already been consumed. There are problems with either approach.
+Requirements `4` and `5` are more complex. `4` requires us to be able to ensure that if this event is consumed by a contract on another chain, that we can prevent consuming it again. This means that we either give each event a unique identifier to separate each emission or track when the events were emitted to discern which events have already been consumed. There are problems with either approach.
 
 An incrementable nonce can be used to track how many unique emissions of the event have occurred but would require persisting this information. Use of extra identifier data like this to identify unique emissions would thereby also require other chains or users to be knowledgeable about this nonce in order to construct the correct trigger conditions. For example, a contract would have to know which nonce the expected consumable event should be higher than. This would require the consuming contract to hold nonce information and only consume events that possess a nonce greater than the last one consumed.
 
@@ -264,7 +343,7 @@ The implementor of the event can variably add extra parameters as required for t
 
 
 
-#### Action Contract
+#### Event Consumption Contract
 
 The action contract is any contract that has functions that intend to be triggered by consumption of events from another chain. It intends to use or respond to an event on another chain to execute a function. We assume for simplicity that our action contract only possesses a single function to execute. It requires that the contract must possess some core functionality:
 * Contract must interface with the Ion contract to make assertions of state via proofs
@@ -345,106 +424,6 @@ This function verifies the supposed trie root hashes and ensures that they hash 
 ###### SubmitProof
 
 This function is the only public function. This takes the proofs required to perform the execution and does so when all proofs have been verified. It sequentially performs each verification of state and executes when proved that the expected event has occurred.
-
-
-#### Ion Contract
-
-The Ion contract interface is the contract that holds the state about another chain. This contract will be the interface through which action contracts will verify their proofs against before performing any action. We intend for the Ion contract to hold state of an arbitrary number of chains and for any action contract to consume events from any relevant chain to them to perform actions. As such, we specify some characteristics that the Ion contract must fulfill:
-* Contract must be able to hold state of multiple chains
-* Contract must define functions that allow the submission of state
-* Contract must define functions that allow action contracts to prove state against
-* Contract must be able to identify peer chains by unique id
-
-We define a specification of a basic Ion contract below:
-
-```
-contract Ion {
-
-    struct BlockHeader {
-        bytes32 prevBlockHash;
-        bytes32 stateRootHash;
-        bytes32 txRootHash;
-        bytes32 receiptRootHash;
-    }
-
-    bytes32 chainId;
-    bytes32[] chains;
-    mapping (bytes32 -> bytes32) m_blockhashes;
-    mapping (bytes32 -> BlockHeader) m_blockheaders;
-
-    constructor(bytes32 id) public {
-        chainId = id;
-    }
-
-    function RegisterChain(bytes32 chainId) onlyOwner {
-        ...
-    }
-
-    function SubmitBlock(bytes32 chainId, bytes32 blockHash, bytes rlpBlockHeader) {
-        ...
-    }
-
-    function CheckTxProof() {
-        ...
-    }
-
-    function CheckReceiptProof() {
-        ...
-    }
-
-    function CheckRootsProof() {
-        ...
-    }
-}
-```
-
-##### Properties
-
-###### BlockHeader
-
-This defines a structure that we will use to persist block header data submitted. As this data will be passed RLP-encoded, once decoded, it will be populated into this struct for ease of access.
-
-###### chainId
-
-This variable keeps the `id` of the current chain that this contract is deployed to. This is to identify this chain to other chains being interoperated with.
-
-###### chains
-
-This is an array of `id`s of other chains that have been registered and will be interoperated with.
-
-###### m_blockhashes
-
-This defines a mapping between `chainId`s and all block hashes stored that are associated with the chain.
-
-###### m_blockheaders
-
-This defines a mapping between `blockHash`es and the block header structs associated with that block hash.
-
-##### Functions
-
-###### constructor
-
-Takes an `id` upon contract deployment that will be used to identify the target chain to other peer chains. This value must be checked by the contract deployer to ensure no other chain uses the specified `id` prior to deployment.
-
-###### RegisterChain
-
-This function takes a `chainId` and adds it to the list `chains` to keep a record of all other chains to be interacted with. If a chain is not included, block cannot be submitted for it nor can proofs be made.
-
-###### SubmitBlock
-
-This function accepts block header and block hash information for a specified chain. Currently this defines the core part of state submission but should later be revised to include validation of signatures to ensure the passed block information has been agreed.
-
-###### CheckTxProof
-
-This function should be called by an action contract. An expected Tx will be provided and the rest of the proof which will be used to check against the known information about the specified block. Will return a boolean on whether the verification succeeded or not.
-
-###### CheckReceiptProof
-
-This function should be called by an action contract. An expected receipt will be provided and the rest of the proof which will be used to check against the known information about the specified block. Will return a boolean on whether the verification succeeded or not.
-
-###### CheckRootsProof
-
-This function should be called by an action contract. The proposed tx and receipt roots will be provided and checked if they exist in the specified block header.
 
 
 #### Implementation
@@ -576,7 +555,7 @@ In this architecture, the resulting sequence flow of interaction would be more a
 With the specification, we can thus follow a guideline by which we can construct events and functional contracts that consume events to allow the development of Ion protocol-compliant contracts where any function can be programmed to interoperate with the events of another chain.
 
 
-## Validation Module
+## Block Validation Module
 In order to transact value across to independent blockchains, named A and B, we want to be able to verify the state of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. Indeed for chain A to be accessed on chain B an actor must pass the state to the corresponding chain and store it.
 
 This presents two separate problems:
