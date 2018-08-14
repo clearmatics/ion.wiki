@@ -269,30 +269,30 @@ The proof of state transitions are captured by the three proof steps:
 
 However, in order to execute a function that has a requirement or dependence on a specific state transition, it is necessary to be able to define the set of conditions under which the function will execute. This condition will be a description of the expected state transition on the foreign chain, the proof of which will become the trigger of the condition-bound execution.
 
-As the Ion Stage 2 project **does not** have a specific use case interoperability between chains does not place any requirements on the contract that is being consumed. This allows interoperability with existing contracts without the need to perform rewriting.
+As the Ion Stage 2 project **does not** have a specific use case interoperability between chains does not place any requirements on the contract that is being consumed. This allows existing contracts to interoperate without the need to rewrite the contract anyhow.
 
 There are two components of the framework contracts that require specifications to allow interoperability:
 * Consumable Event API
 * Ion Hub Contract
 
-The consumable event API defines a structure for events that will be compatible for consumption. This specification should be followed when designing and developing other contracts that intend to be used for cross-chain interoperation. An event consumption contract definition implements the specific consumption interface via which any contract that requires state transition proofs to execute should implement. It outlines the core functionalities that must be included and defined when building contracts that intend to inteoperate with another chain. Contracts implementing this may be drastically different but must adhere to the generic designed pattern as is defined in this document.
+The consumable event API defines a structure for the consumption of emitted events. This specification should be followed when designing and developing contracts that are used in cross-chain interoperation. An event consumption contract definition implements the specific consumption interface which every contract, that requires state transition proofs to execute, should implement. Contracts implementing this may have radically different use cases but must adhere to the generic design pattern defined in this document.
 
-The Ion hub contract definition describes the core functionalities required to store state about another chain and make proof verifications against the stored state.
+The Ion hub contract definition describes the core functionalities required to store state about another chain and make proof verifications against this persisted state.
 
-In this architecture, the sequence flow of interaction is shown below:
+Following this architecture specification the sequence flow of event contract interaction is shown below:
 ![PlantUML model](./images/ion-framework-contract.png)
 
 ### Consumable Event API
 Consumable event API allows for interoperability between any contract, agnostic of construction. Events to be consumed require definition of an event specific consumption contract.
 
-Given an event to be consumed as below:
+Given an event to be consumed:
 ```
 event Triggered(
     address caller
 )
 ```
 
-To consume this event the API should be constructed as an interface between the event consumption contract and the event verification contract. Example for the above event follows:
+To consume this event the API should be constructed as an interface between the event consumption contract and the event verification contract. Example for the above event `Triggered()` follows:
 ```
 contract TriggerEventVerifier is EventVerifier {
     bytes eventSignature = keccak256("Triggered(address)");
@@ -318,10 +318,11 @@ Verification of the event signature takes place in this function. First checking
 ### Event Consumption Contract and Verification Interfaces
 The Function contract is any contract that has functions that intend to be triggered by consumption of events from another chain. It intends to use or respond to an event on another chain to execute a function. We assume for simplicity that our action contract only possesses a single function to execute. It requires that the contract must possess some core functionality:
 * Contract must interface with the Ion contract to make assertions of state via proofs
-* Contract must define functions that describe mechnanisms for proofing of specific event type
+* Contract must define functions that describe mechanisms for proving specific event types
 * Contract must define functions that construct expected event for proof
 * Contract must define functions to execute after consuming an event
-* Contract must only consume an event once per execution of a function
+
+**Note:** Depending on use case it is likely contract should only consume an event once per execution of a function, but this is not a generic requirement.
 
 ```
 contract Function is IonCompatible {
