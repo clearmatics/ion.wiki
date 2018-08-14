@@ -1,0 +1,65 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Chain A"
+participant IA as "Ion"
+participant FA as "Function"
+participant TA as "TriggerEventVerifier"
+participant EA as "EventVerifier"
+end box
+
+actor AA as "Alice"
+
+box "Chain B"
+participant EB as "Trigger"
+end box
+
+
+== Ion Framework Contract Overview ==
+group Execute Trigger Function
+    EB -> EB: emit(functionTrigger)
+end
+group Verify and Execute
+    AA -> FA: verifyAndExecute(id, blockHash, functionTrigger, path, tx, txNodes, receipt, receiptNodes, expectedAddr)
+    group Proof of Trie Roots
+        FA -> IA : CheckRootsProof(id, blockHash, txNodes, receiptNodes)
+        
+        group Failure: Patricia Trie Proof Fails
+        IA -> FA : revert()
+        end
+    end
+    group Proof of Transaction Roots
+        FA -> IA : CheckTxProof(id, blockHash, tx, txNodes, path)
+        
+        group Failure: Proof Failed
+        IA -> FA : revert()
+        end
+    end
+    group Proof of Receipt Roots
+        FA -> IA : CheckReceiptProof(id, blockHash, receipt, receiptNodes, path)
+        
+        group Failure: Proof failed
+        IA -> FA : revert()
+        end
+    end
+    group Verify Event
+        FA -> TA: verify(functionTrigger, receipt, expectedAddr)
+        group Assert Contract Address
+            TA -> EA: retrieveLog(eventSignature, functionTrigger, receipt)
+            group Failure: Proof failed
+                EA -> FA : revert()
+            end
+        end
+        group Assert Emitted Event
+            TA -> TA: Decode event logs
+            group Failure: Proof failed
+                TA -> FA : revert()
+            end
+        end
+    end
+    FA -> FA: execute()
+
+end
+@enduml

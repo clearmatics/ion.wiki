@@ -408,8 +408,8 @@ contract IonCompatible {
 This interface simply defines accessibility to the Ion contract to perform proofs in the implementation against.
 
 ### Summary
-In this architecture, the resulting sequence flow of interaction would be more akin to the following:
-![PlantUML model](http://www.plantuml.com/plantuml/svg/nLJ1Rjim3BtpAuYSKY01kXrx6EePDHPW1oFBSHV6PXiXZcH8jE7FdoJBdbfWtKuhO0FIuoFv7WdxqGbP6MuTkAlIFLcwOUqHrQYUjDJKjag_uEVxBFxLJ0l-wHw06Z4MQoI7czgQtZYs6u2pcN1JNaXfB3RG_ww9XqWz6FqQhY9S3ReHPJIMHelrjL-JoZbN2_jEREdSSSPatQBlksWg8hdmvo2enlqNt_i1Vmpdcn8yTwQvGe7xdrYkg3TWdYjZ5nbRcNOeqz4OsU7nUtsQJbPnW6gIomujDwnwMGyhyJZV8ti9nfIvxpTobxiWKuqaZ0MyM3FqkGWe5sN-El9f-fEK_atLL2eMGV-SB6b7qGsKompA2pVNIDbcCWvmm7tgUcGtT08jPr7g9E4FgVupgOxRMMlXiooFR2Ki8hvlJAIXRFysjNypbiYpgMenbT3SLWNLExQgZvvAS1iCRjDoywcylrZ564ZklpjOH_uqSJC85_F7SWVLkWkZtN3Zfv6rUDmdvIqBW4SFXV_EBm00)
+In this architecture, the resulting sequence flow of interaction is shown below:
+![PlantUML model](./images/ion-framework-contract.png)
 
 With the specification, we can thus follow a guideline by which we can construct events and functional contracts that consume events to allow the development of Ion protocol-compliant contracts where any function can be programmed to interoperate with the events of another chain.
 
