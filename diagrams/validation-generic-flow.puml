@@ -1,0 +1,57 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Chain A"
+participant VA as "Validation"
+participant IA as "Ion"
+end box
+
+actor AA as "Alice"
+
+== Register Chain B to Ion ==
+group Register Validation Chain
+    AA -> VA: registerChain(id, ion.address, genesis)
+    group Check chain is not registered with Validation
+    VA -> VA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration Rejected
+        VA -> VA : revert()
+        end
+    end
+    group Check Contract Exists at Ion.Address
+    VA -> VA: assert(isContract(ion.address))
+        group Failure: No Contract Found
+        VA -> VA : revert()
+        end
+    end
+
+    VA -> IA : addChain(id, genesis)
+
+    group Check chain is not registered with Ion
+    IA -> IA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration Rejected
+        IA -> IA : revert()
+        end
+    end
+    IA -> IA : m_blockhashes(id, genesis)==true
+
+    VA -> VA : m_blockheader(id, genesis).blockHeight=0
+    VA -> VA : m_blockhashes(id, genesis)==true
+
+end
+
+== Submit Blocks to Validation ==
+AA -[#555555]->> SB: [get block]
+group Validate Block
+    AA -> VA: submitBlock(id, block)
+    group Failure: Block Rejected
+    VA -> VA : revert()
+    end
+    VA -> VA : m_blockhashes(id, block)==true
+    VA -> IA : addBlockHash(block)
+    VA -> VA : m_blockheader(id, block.hash)==block
+    VA -> IA : addBlockHeader(block.hash, block.txRoot, block.receiptRoot)
+end
+
+@enduml

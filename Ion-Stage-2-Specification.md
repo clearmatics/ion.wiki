@@ -279,6 +279,9 @@ The consumable event API defines a structure for events that will be compatible 
 
 The Ion hub contract definition describes the core functionalities required to store state about another chain and make proof verifications against the stored state.
 
+In this architecture, the sequence flow of interaction is shown below:
+![PlantUML model](./images/ion-framework-contract.png)
+
 ### Consumable Event API
 Consumable event API allows for interoperability between any contract, agnostic of construction. Events to be consumed require definition of an event specific consumption contract.
 
@@ -303,7 +306,8 @@ contract TriggerEventVerifier is EventVerifier {
 
 ##### Triggered
 Event which is being emitted on a foreign chain.
-
+In this architecture, the resulting sequence flow of interaction is shown below:
+![PlantUML model](./images/ion-framework-contract.png)
 ##### eventSignature
 Expected event signature should be defined here, so each new consumption contract requires a separate implementation of the TriggerEventVerifier. However this means that any existing contract can be interoperated with.
 
@@ -320,7 +324,10 @@ The Function contract is any contract that has functions that intend to be trigg
 * Contract must define functions to execute after consuming an event
 * Contract must only consume an event once per execution of a function
 
-We define a specification of a basic action contract below:
+We define a specification of a bIn this architecture, the resulting sequence flow of interaction is shown below:
+![PlantUML model](./images/ion-framework-contract.png)
+
+In this architecture, the resulting sequence flow of interaction is shown below:
 
 ```
 contract Function is IonCompatible {
@@ -408,48 +415,33 @@ contract IonCompatible {
 This interface simply defines accessibility to the Ion contract to perform proofs in the implementation against.
 
 ### Summary
-In this architecture, the resulting sequence flow of interaction is shown below:
-![PlantUML model](./images/ion-framework-contract.png)
-
 With the specification, we can thus follow a guideline by which we can construct events and functional contracts that consume events to allow the development of Ion protocol-compliant contracts where any function can be programmed to interoperate with the events of another chain.
 
 --------------------------------------------------------------------------------
 
 ## Block Validation Module
-In order to transact value across to independent blockchains, named A and B, we want to be able to verify the state of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. Indeed for chain A to be accessed on chain B an actor must pass the state to the corresponding chain and store it.
+As described in the previous sections and [Ion Stage 2 architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) Ion Stage 2 verifuies the state transitions of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. In the architecture proposed anyone wishing to prove a state transition blocks must be passed between chains by indepedent actors which then are verified and persisted.
 
 This presents two separate problems:
   1. Through what mechanism does chain A become aware of the state of chain B?
-  2. Once chain A is aware of chain B how do we achieve consensus of the passed state?
+  2. Once chain A is aware of chain B how do we achieve secondary consensus of the passed state?
 
 When a block is mined it is validated through the core consensus mechanism through which its chain operates. This means if a block is mined it can be considered as valid. Any solution proposed should leverage the core consensus mechanism of the chain from which state is being passed.
 
-For the initial phase 1 of Ion stage 2 the consensus mechanism used will be Clique Proof-of-Authority. Using Clique allows for simple management of the validator set and verification of a block given the honesty of the validator set.
-
-### Validators
-Given there are two separate blockchains A and B, named the native and foreign chains respectively. Updating the native chain with that of the foreign required taking a block that has been mined and then storing it on the native chain. However the native chain must be able to identify if the block being updated was indeed mined on the foreign chain.
-
-#### Assumptions
-  * Initialisation of the validator set is trusted
-  * Clique Proof of Authority is the consensus mechanism used
-  * Anyone can submit a block across chains
-
-### State Update
 For chain A to receive the state of chain B, the data must cross the air gap that exists between the chains. As is discussed in following sections this state is verified through the passing of an entire block header. This can be passed as a simple data structure. The key issue is the verfication that this block is valid.
 
 It is expected that the Actors who pass this state are simply individuals who wish to make a claim against an occurrence on another blockchain. This is currently unincentivised and permissionless. The only assumption is that the are able to submit commands to each blockchain.
 
-### Specification
-Forgoing the initialisation of the validator set, an initial strawman of the validation mechanism is proposed:
-![PlantUMl model](http://www.plantuml.com/plantuml/svg/VOv1JuD048NlyoicU6aFJQg9bnwQWWVbHaBqqZHcocxR3J1BTWUj_rvsKMbDb0E1_Txxzcsya9E-RS3NXZjor691JanbEc8fI2d3HxnRNl3Cdh_FRvS0Utl6vE54XZ5De9lAMAP87fDII3HcromVMMuv0SqA1mi0LM8T5YDAmqzovSz--RF9Vs4P-el5zkO-FhlrEkHMk7tKWll6LZKkq1uEM0NbBgRNOSuAVRzlZMGXCul9xMuES7Isxx2C32C4eERh4ut75sgCWZnwok3fEqMYuwpHyqJ-D0y3O_6PQxRlFFP8h8Dysk3qctOocz8_AKmRfqbze3T7rkhVKa5EiuHhaQtWmVQiq32sht7FQG3Q_sc0pV3ks-OJ)
 
-The Actor is present on two separate blockchains A and B. Having transacted on chain B the Actor now needs to make a claim against this transaction on chain A. To do so the Actor needs to update chain A with the state of chain B.
+### Modular Validation
+As shown in the relevant architeture documents Ion stage 2 allows for interoperablilty with any consensus mechanism. However, each consensus mechanism requires that a new validation contract be written which gives adequate validation of the passed state. This could be implemented via a secondary layer of validation, such as separate signers, or a core consensus approach such as recovery of validator seals from IBFT consensus chains. For the initial phase 1 of Ion stage 2 the consensus mechanism used will be Clique Proof-of-Authority, however the generic interface by which the validation contract updates Ion with validated blocks would be identical for all consensus mechanisms.
 
-Using a proof of authority consensus mechanism, specifically Clique, blocks automatically contain the signature of the block sealer - where the sealer is the equivalent of miner in a proof of work chain. In order to validate that a block submitted is indeed valid, within the limitations of proof of authority, the signature of the submitted block must be verified. The signature is contained in last 65 bytes of the extraData field. The recovered signature from this hash must the be on the whitelist of pre-approved validators.
+A generic sequence flow diagram for validation module is as follows:
+![PlantUML model](./images/validation-generic-flow.png)
 
-As the block will contain a signature automatically the Actor must simply request the block they need from chain B and submit it to the Ion contract on chain A. The Ion contract contains a whitelist of validators who can submit blocks. The smart contract appends the block to a list of valid blocks if the signature is valid, else it simply rejects the block.
+#### Generic Validation Interface
 
-#### Ion Contract
+#### Validation Contract - Clique
 ```
 contract Ion {
 
@@ -668,6 +660,4 @@ To recalculate the payload RLP encoding the _extraData_ field needs to be identi
 
 As the _extraData_, _mixHash_, and _nonce_ fields are all of known length it possible to identify the beginning of the _extraData_ field from the end of the array. For a Clique chain _extraData_ should begin `encodedHeader[encodedHeader.length-140]`, as the sum of the last three fields amounts to 140 bytes including prefixes.
 
---------------------------------------------------------------------------------
-
-## Open Issues
+### Summary
