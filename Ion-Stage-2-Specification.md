@@ -306,8 +306,7 @@ contract TriggerEventVerifier is EventVerifier {
 
 ##### Triggered
 Event which is being emitted on a foreign chain.
-In this architecture, the resulting sequence flow of interaction is shown below:
-![PlantUML model](./images/ion-framework-contract.png)
+
 ##### eventSignature
 Expected event signature should be defined here, so each new consumption contract requires a separate implementation of the TriggerEventVerifier. However this means that any existing contract can be interoperated with.
 
@@ -323,11 +322,6 @@ The Function contract is any contract that has functions that intend to be trigg
 * Contract must define functions that construct expected event for proof
 * Contract must define functions to execute after consuming an event
 * Contract must only consume an event once per execution of a function
-
-We define a specification of a bIn this architecture, the resulting sequence flow of interaction is shown below:
-![PlantUML model](./images/ion-framework-contract.png)
-
-In this architecture, the resulting sequence flow of interaction is shown below:
 
 ```
 contract Function is IonCompatible {
