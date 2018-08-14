@@ -433,7 +433,89 @@ As shown in the relevant architeture documents Ion stage 2 allows for interopera
 A generic sequence flow diagram for validation module is as follows:
 ![PlantUML model](./images/validation-generic-flow.png)
 
-#### Generic Validation Interface
+#### Generic Validation Contract
+```
+contract Validation {
+    address registeredIon;
+    bytes32 public chainId;
+
+    struct BlockHeader {
+        uint256 blockHeight;
+		bytes32 latestHash; 
+		bytes32 prevBlockHash;
+        bytes32 txRootHash;
+        bytes32 receiptRootHash;
+	}
+
+    mapping (bytes32 => bool) public chains;
+    mapping (bytes32 => mapping (bytes32 => bool)) public m_blockhashes;
+	mapping (bytes32 => mapping (bytes32 => BlockHeader)) public m_blockheaders;
+
+    constructor (bytes32 id) public {
+		chainId = id;
+	}
+
+    function RegisterChain(bytes32 id, address ion, bytes32 genesisHash, ...) public {
+        ...
+    }
+
+    function SubmitBlock(bytes32 id, ...) onlyRegisteredChains(_id) public {
+        ...
+    }
+
+    function addBlockHeaderToChain(bytes32 id, bytes32 hash, bytes32 parentHash, bytes32 txRootHash, bytes32 receiptRootHash, uint256 height) internal {
+        ...
+
+    }
+
+    function addBlockHashToChain(bytes32 id, bytes32 hash) internal {
+        ...
+    }
+
+    modifier onlyRegisteredChains(bytes32 id) {
+        ...
+    }
+}
+
+```
+
+#### Properties
+
+##### constructor
+This constructor initialises our Validation contract with the genesis hash or ID of the chain on which the contract is deployed. Additionally it also defines the Ion contract with which the validation should connect.
+
+##### registeredIon
+Stores the address of the Ion contract being connected to.
+
+##### chainId
+Genesis hash of the chain on which the Validation contract is deployed.
+
+##### chains
+An array of all the chains which are registered with this validation contract
+
+##### m_blockhashes
+Mapping of the chainId and block hash, returning a bool to show if a block has been validated by the contract already.
+
+##### m_blockheaders
+Mapping of chainId, blockhash and struct that persists the data needed to perform validation and update the Ion contracts. Different implementations of the validation contract may require additional information in the `BlockHeader` struct.
+
+##### onlyRegisteredChains
+Modifier that ensures only previously registered chains can be submitted to the validation contract.
+
+#### Functions
+
+##### RegisterChain
+This function instantiates the interoperability between a new chain and the chain on which the validation contract is deployed. Additionally it establishes the link between the Validation and Ion contracts.
+
+##### SubmitBlock
+Users submit blocks for validation to this function. As each consensus mechanism will utilise very different forms of validation this may be very different between contracts. However the function is responsible for calling both `addBlockHeaderToChain` and `addBlockHashToChain` which must remain identical to allow the Ion contract to be updated.
+
+##### addBlockHeaderToChain
+Called by `SubmitBlock` updating the Ion contract with the blockheader information of a validated block.
+
+##### addBlockHashToChain
+Called by `SubmitBlock` updating the Ion contract with the blockhash of a validation block.
+
 
 #### Validation Contract - Clique
 ```
@@ -499,15 +581,6 @@ Array containing all active validators, which is referenced whenever a block is 
 
 #### Functions
 For the initial strawman concept the smart contract will require the following functions.
-
-##### eth.getBlock()
-```
-Function: eth.getBlock()
-Purpose: Should return a signed block. A signed hash is stored in the final 65 bytes of the extraData field, fixed as signatures are based on the standard secp256k1 curve
-Arguments:
-  * blockNumber (uint64: number of the block you want)
-```
-This function exists already as a standard feature of the geth interface.
 
 ##### SubmitBlock()
 ```

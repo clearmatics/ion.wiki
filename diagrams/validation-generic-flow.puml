@@ -10,6 +10,10 @@ end box
 
 actor AA as "Alice"
 
+box "Chain B"
+participant SB as "State"
+end box
+
 == Register Chain B to Ion ==
 group Register Validation Chain
     AA -> VA: registerChain(id, ion.address, genesis)
