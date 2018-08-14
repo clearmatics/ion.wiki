@@ -57,13 +57,21 @@ The core functions and other properties are identical to those found in the gene
 ###### m_validators
 Array containing all active validators, which is referenced whenever a block is verified.
 
-#####
+#### Functions
 
-###### Function
+##### RegisterChain
+```
+Function: RegisterChain
+Purpose: Registers a new chain to the Ion contract, creating a specific connection between the validation contract and Ion hub contract.
+Arguments:
+    * id (bytes32 Unique id of another chain to interoperate with )
+    * validators (address[] Array containing the validators at the genesis block )
+    * genesisHash (bytes32 Hash of the genesis block for the chain being registered with Ion )
+```
 
 ##### SubmitBlock
 ```
-Function: submitBlock
+Function: SubmitBlock
 Purpose: Validates a submitted block, needs to recreate the signed hash using the submitted block then perform a verification of the signature used.
 Arguments:
   * id (bytes32: the identification hash of the chain being interoperated with )
