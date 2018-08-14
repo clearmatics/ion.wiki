@@ -10,6 +10,8 @@
 
 [Phase 1 Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification)
 
+[Validation Module - Clique](https://github.com/clearmatics/ion/wiki/Validation-Module-Clique)
+
 ### Reading
 [Atomic Value Exchange](https://github.com/clearmatics/ion/wiki/Atomic-Value-Exchange)
 
