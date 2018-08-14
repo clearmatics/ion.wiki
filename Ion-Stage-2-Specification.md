@@ -53,32 +53,32 @@ Ion hub receives all blocks from validation contracts which has checked that the
 
 We define a simple contract interface for submitting state, which will be called by the validation contract as it registers and validates blocks:
 
-#### addChain( _id )
+#### addChain( id )
 ```
 Function: addChain
 Purpose: Adds a new chain to persist the state of, called when a new chain is registered to the validation contract.
 Arguments:
-  * _id (bytes32: unique hash identifying the peer chain on the contract, typically the genesis hash)
+  * id (bytes32: unique hash identifying the peer chain on the contract, typically the genesis hash)
 ```
 
 Once a chain has been added whenever the validation receives a new block and successfully validates it, the validation contract updates two separate mappings which persist the data required for a state transition verification.
 
-#### addBlockHash( _hash )
+#### addBlockHash( hash )
 ```
 Function: addBlockHash
 Purpose: Appends a hash to mapping of valid blockhashes to boolean, if a blockhash is true in this mapping it is considered valid
 Arguements:
-  * _hash (bytes32: hash of a specific block)
+  * hash (bytes32: hash of a specific block)
 ```
 
-#### addBlockHeader( _hash, _txRootHash, _receiptRootHash )
+#### addBlockHeader( hash, txRootHash, receiptRootHash )
 ```
 Function: addBlockHeader
 Purpose: Appends the transaction and root hash to a mapping of block hash to struct, required for the state transition proofs
 Arguements:
-  * _hash (bytes32: hash of a specific block)
-  * _txRootHash (bytes32: transaction root hash of the block mapping)
-  * _receiptRootHash (bytes32: receipt root hash of the block mapping)
+  * hash (bytes32: hash of a specific block)
+  * txRootHash (bytes32: transaction root hash of the block mapping)
+  * receiptRootHash (bytes32: receipt root hash of the block mapping)
 ```
 These functions are called by the validation header once it has successfully validated a block, ensuring Ion only persists the data of valid blocks.
 
@@ -131,37 +131,37 @@ Requires:
 
 Similarly to the above, we reconstruct our tries using the RLP-encoded versions of them. We then use these tries to produce the root hashes of them respectively and verify via RLP encoding that they are valid constituents of the stored block header. Again we fetch the expected block header via the `m_blockhash`. We define a contract interface for verification of state:
 
-#### CheckTxProof ( _id, _blockHash, _value, _parentNodes, _path )
+#### CheckTxProof ( id, blockHash, value, parentNodes, path )
 ```
 Function: CheckTxProof
 Purpose: Checks whether or not a transaction exists in the trie
 Arguments:
-    * param: _id (bytes32 Unique id of chain submitting block from)
-    * param: _blockHash (bytes32 Block hash of block being submitted)
-    * param: _value (bytes RLP-encoded transaction object array with fields defined as: )https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50
-    * param: _parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
-    * param: _path (bytes Byte array of the path to the node to be proven)
+    * param: id (bytes32 Unique id of chain submitting block from)
+    * param: blockHash (bytes32 Block hash of block being submitted)
+    * param: value (bytes RLP-encoded transaction object array with fields defined as: )https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50
+    * param: parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
+    * param: path (bytes Byte array of the path to the node to be proven)
 ```
 
-#### CheckReceiptProof ( _id, _blockHash, _value, _parentNodes, _path )
+#### CheckReceiptProof ( id, blockHash, value, parentNodes, path )
 ```
 Function: CheckReceiptProof
 Purpose: Checks whether or not a receipt exists in the trie
 Arguments:
-    * param: _id (bytes32 Unique id of chain submitting block from)
-    * param: _blockHash (bytes32 Block hash of block being submitted)
-    * param: _value (bytes RLP-encoded transaction object array with fields defined as: https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50)
-    * param: _parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
-    * param: _path (bytes Byte array of the path to the node to be proven)
+    * param: id (bytes32 Unique id of chain submitting block from)
+    * param: blockHash (bytes32 Block hash of block being submitted)
+    * param: value (bytes RLP-encoded transaction object array with fields defined as: https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50)
+    * param: parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
+    * param: path (bytes Byte array of the path to the node to be proven)
 ```
-#### CheckRootsProof ( _id, _blockHash, _txNodes, _receiptNodes )
+#### CheckRootsProof ( id, blockHash, txNodes, receiptNodes )
 ```
 Function: CheckRootsProof
 Purpose: Checks whether the tries encode to the expected block header
-    * param: _id (bytes32 Unique id of chain submitting block from)
-    * param: _blockHash (bytes32 Block hash of block being submitted)
-    * param: _txNodes (bytes RLP-encoded relevant nodes of the Tx trie)
-    * param: _receiptNodes (bytes RLP-encoded relevant nodes of the Receipt trie)
+    * param: id (bytes32 Unique id of chain submitting block from)
+    * param: blockHash (bytes32 Block hash of block being submitted)
+    * param: txNodes (bytes RLP-encoded relevant nodes of the Tx trie)
+    * param: receiptNodes (bytes RLP-encoded relevant nodes of the Receipt trie)
 ```
 
 Although the mechanism above describes a way for a native chain to assert a state transition of a foreign chain, we must allow a way for any action that requires a proof of a state transition on another chain to define an explicit dependence on the exact state transition expected. This is to prevent the execution of an action via the submission of a state proof of an unrelated state transition on the foreign chain.
@@ -455,7 +455,7 @@ contract Validation {
 		chainId = id;
 	}
 
-    function RegisterChain(bytes32 id, address ion, bytes32 genesisHash, ...) public {
+    function RegisterChain(bytes32 id, bytes32 genesisHash, ...) public {
         ...
     }
 
