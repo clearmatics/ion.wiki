@@ -18,7 +18,7 @@ end box
 
 == Register Chain B to Ion ==
 group Register Validation Chain
-    AA -> VA: registerChain(id, ion.address, genesis)
+    AA -> VA: registerChain(id, genesis)
     group Check chain is not registered with Validation
     VA -> VA: assert(!m_blockhashes(id, genesis))
         group Failure: Registration Rejected

@@ -225,36 +225,101 @@ contract Ion {
 ##### Properties
 
 ###### BlockHeader
-This defines a structure that we will use to persist block header data submitted. As this data will be passed RLP-encoded, once decoded, it will be populated into this struct for ease of access.
+```
+Property:   Struct
+Purpose:    Persist block header data required to perform a proof of state transistion. As this data will be passed RLP-encoded, once decoded, it will be populated into this struct for ease of access.
+Arguments:  
+    * txRootHash
+    * receiptRootHash
+```
 
 ###### chainId
-This variable stores the `id` of the current chain that this contract is deployed to. This is used to identify this chain to other chains being interoperated with.
+```
+Property:   Variable
+Purpose:    Stores the id of the blockchain on which contract is deployed. This is used to identify this chain to other chains being interoperated with.
+```
 
 ###### registeredChains
-This is an array of `id`s of other chains that have been registered and will be interoperated with. Only implemented to allow users to query what chains are registered with the contract.
+```
+Property:   Variable Array
+Purpose:    Array of all id's of blockchains that have been registered and will be interoperated with. Only implemented to allow users to query what chains are registered with the contract.
+```
+
+###### chains
+```
+Property:   Mapping
+Purpose:    Maps all id's of blockchains that have been registered and can be interoperated with returning true or false if registered or not respectively.
+Arguements:
+    * id (bytes32) -> (boolean)
+```
 
 ###### m_blockhashes
-This defines a mapping between submitted blockhashes and a boolean. Should return `true` when block has been submitted to the Ion hub via a validation contract.
+```
+Property:   Mapping
+Purpose:    This defines a mapping between submitted blockhashes and a boolean. Should return `true` when block has been submitted to the Ion hub via a validation contract.
+Arguments:
+    * blockhash (bytes32) -> (boolean)
+```
 
 ###### m_blockheaders
-This defines a mapping between submitted valid blockhashes and a struct `BlockHeader` that persists the data required to perform a state transition proof.
+```
+Property:   Mapping
+Purpose:    This defines a mapping between submitted valid blockhashes and a struct `BlockHeader` that persists the data required to perform a state transition proof.
+Arguments:
+    * blockhash (bytes32) -> blockheader (struct)
+```
 
 ##### Functions
 
 ###### constructor
-Takes an `id` upon contract deployment that will be used to identify the target chain to other peer chains. This value must be checked by the contract deployer to ensure no other chain uses the specified `id` prior to deployment.
+```
+Function: Constructor
+Purpose: Takes an id upon contract deployment that will be used to identify the target chain to other peer chains. This value must be checked by the contract deployer to ensure no other chain uses the specified `id` prior to deployment.
+Arguments:
+    * id (bytes32) genesis hash of the chain on which the Ion contract is deployed
+```
+
 
 ###### addChain
-This function takes an `id` and adds it to the list `registeredChains` and mapping `chains` to keep a record of all other chains to be interacted with. If a chain is not included, block cannot be submitted for it nor can proofs be made.
+```
+Function:   addChain
+Purpose:    This function takes an id and adds it to the list registeredChains and mapping chains to keep a record of all other chains to be interacted with. If a chain is not included, block cannot be submitted for it nor can proofs be made. Called by the validation module.
+Arguments:
+    * id (bytes32) genesis hash of the chain that is being added to Ion hub contract
+```
 
-###### CheckTxProof
-This function should be called by an event consumption contract. An expected Tx will be provided and the rest of the proof which will be used to check against the known information about the specified block. Will return a boolean on whether the verification succeeded or not.
+#### CheckTxProof
+```
+Function: CheckTxProof
+Purpose: Checks whether or not a transaction exists in the trie
+Arguments:
+    * id (bytes32 Unique id of chain submitting block from)
+    * blockHash (bytes32 Block hash of block being submitted)
+    * value (bytes RLP-encoded transaction object array with fields defined as: )https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50
+    * parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
+    * path (bytes Byte array of the path to the node to be proven)
+```
 
-###### CheckReceiptProof
-This function should be called by an event consumption contract. An expected receipt will be provided and the rest of the proof which will be used to check against the known information about the specified block. Will return a boolean on whether the verification succeeded or not.
-
-###### CheckRootsProof
-This function should be called by an event consumption contract. The proposed tx and receipt roots will be provided and checked if they exist in the specified block header
+#### CheckReceiptProof
+```
+Function: CheckReceiptProof
+Purpose: Checks whether or not a receipt exists in the trie
+Arguments:
+    * id (bytes32 Unique id of chain submitting block from)
+    * blockHash (bytes32 Block hash of block being submitted)
+    * value (bytes RLP-encoded transaction object array with fields defined as: https://github.com/ethereumjs/ethereumjs-tx/blob/0358fad36f6ebc2b8bea441f0187f0ff0d4ef2db/index.js#L50)
+    * parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
+    * path (bytes Byte array of the path to the node to be proven)
+```
+#### CheckRootsProof
+```
+Function: CheckRootsProof
+Purpose: Checks whether the tries encode to the expected block header
+    * id (bytes32 Unique id of chain submitting block from)
+    * blockHash (bytes32 Block hash of block being submitted)
+    * txNodes (bytes RLP-encoded relevant nodes of the Tx trie)
+    * receiptNodes (bytes RLP-encoded relevant nodes of the Receipt trie)
+```
 
 ### Summary
 Once all verification procedures are completed, we can proceed to executing any contract function desired. By allowing an arbitrary interface to verify state of another chain, we can allow the development of smart contracts to utilise the binding to external state in a powerful way. By requiring a user to provide a proof before being able to execute a function, we tie the state of one chain to that of another mimicking the finality of state on which traditional transactions are based on. As such we enable generic cross-chain interoperation on a large scale.

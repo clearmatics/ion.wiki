@@ -19,6 +19,9 @@ contract Validation {
     mapping (bytes32 => mapping (bytes32 => bool)) public m_blockhashes;
 	mapping (bytes32 => mapping (bytes32 => BlockHeader)) public m_blockheaders;
 	mapping (bytes32 => mapping (address => bool)) public m_validators;
+    mapping (bytes32 => uint256) public m_threshold;
+	mapping (bytes32 => mapping (address => bool)) public m_validators;
+	mapping (bytes32 => mapping (address => uint256)) public m_proposals;
 
     event broadcastSignature(address signer);
 	event broadcastHash(bytes32 blockHash);
