@@ -288,7 +288,7 @@ Arguments:
     * id (bytes32) genesis hash of the chain that is being added to Ion hub contract
 ```
 
-#### CheckTxProof
+###### CheckTxProof
 ```
 Function: CheckTxProof
 Purpose: Checks whether or not a transaction exists in the trie
@@ -300,7 +300,7 @@ Arguments:
     * path (bytes Byte array of the path to the node to be proven)
 ```
 
-#### CheckReceiptProof
+###### CheckReceiptProof
 ```
 Function: CheckReceiptProof
 Purpose: Checks whether or not a receipt exists in the trie
@@ -311,7 +311,7 @@ Arguments:
     * parentNodes (bytes RLP-encoded array of all relevant nodes from root node to node to prove)
     * path (bytes Byte array of the path to the node to be proven)
 ```
-#### CheckRootsProof
+###### CheckRootsProof
 ```
 Function: CheckRootsProof
 Purpose: Checks whether the tries encode to the expected block header
@@ -352,9 +352,7 @@ Consumable event API allows for interoperability between any contract, agnostic 
 
 Given an event to be consumed:
 ```
-event Triggered(
-    address caller
-)
+event Triggered(address caller)
 ```
 
 To consume this event the API should be constructed as an interface between the event consumption contract and the event verification contract. Example for the above event `Triggered()` follows:
@@ -367,18 +365,31 @@ contract TriggerEventVerifier is EventVerifier {
     }
 }
 ```
-#### Properties
+##### Properties
 
-##### Triggered
-Event which is being emitted on a foreign chain.
+###### Triggered
+```
+Property:   Event
+Purpose:    Event which is being emitted on a foreign chain, just the address of the function caller.
+```
 
-##### eventSignature
-Expected event signature should be defined here, so each new consumption contract requires a separate implementation of the TriggerEventVerifier. However this means that any existing contract can be interoperated with.
+###### eventSignature
+```
+Property:   Constant
+Purpose:    Expected event signature should be defined here, so each new consumption contract requires a separate implementation of the TriggerEventVerifier. However this means that any existing contract can be interoperated with.
+```
 
-#### Functions
+##### Functions
 
-##### verify
-Verification of the event signature takes place in this function. First checking whether the contract that emitted the event was correct. If execution is successful each piece of data contained within the event is retrieved, in the example given the `address caller` is found.
+###### verify
+```
+Function:   verify
+Purpose:    Verification of the event signature takes place in this function. First checking whether the contract that emitted the event was correct. If execution is successful each piece of data contained within the event is retrieved, in the example given the `address caller` is found.
+Arguments:
+    * contractEmittedAddress (bytes20)
+    * rlpReceipt (bytes)
+    * expectedAddress (bytes20)
+```
 
 ### Event Consumption Contract and Verification Interfaces
 The Function contract is any contract that has functions that intend to be triggered by consumption of events from another chain. It intends to use or respond to an event on another chain to execute a function. We assume for simplicity that our action contract only possesses a single function to execute. It requires that the contract must possess some core functionality:
@@ -442,21 +453,46 @@ Event verification interface is as defined above.
 #### Properties
 
 ##### ion
-This is the Ion contract instance that we require to verify state against. We will check submitted proofs against the known state of a foreign chain stored in this contract.
+```
+Property:   Contract Instance
+Purpose:    This is the Ion contract instance that we require to verify state against. We will check submitted proofs against the known state of a foreign chain stored in this contract.
+```
 
 #### Functions
 
 ##### constructor
-This constructor initialises our Ion contract as described.
+```
+Function:   constructor
+Purpose:    This constructor creates the link between verification and the Ion hub contract, creating an Instance of the deployed Ion contract.
+Arguments:  
+    * ionAddr (address) address of the deployed Ion contract
+```
 
 ##### execute
-This is the main function to be executed when an event is consumed. This contains all logic that intends to be run dependent on event emission on a foreign chain.
+```
+Function:   execute
+Purpose:    This is the main function to be executed when an event is consumed. This contains all logic that intends to be run dependent on event emission on a foreign chain.
+Arguments:
+    * N/A depends on logic required for execution
+```
 
 ##### verifyAndExecute
-This function is the only public function. Through the link with the Ion hub contract it initially performs the transaction, receipts and roots proofs followed by the event signature verification, executing if all pass successfully.
+```
+Function:   verifyAndExecute
+Purpose:    This function is the only public function. Through the link with the Ion hub contract it initially performs the transaction, receipts and roots proofs followed by the event signature verification, executing if all pass successfully.
+Arguments:
+        * chainId (bytes32) id of the chain being interoperated with
+        * blockHash (bytes32) blockhash in which the state transition occurred
+        * contractEmittedAddress (bytes20) account address that triggered event of state transition
+        * path (bytes) Patricia merkle trie proof
+        * tx (bytes) transaction hash of the state transition
+        * txNodes (bytes) 
+        * receipt (bytes) 
+        * receiptNodes (bytes) 
+        * expectedAddress (bytes20) 
+```
 
 ### Implementation
-
 As noted above, the characteristics of event consumption and the possible requirement of each function consuming a different event, assuming that each event has a different structure, each function that consumes an event will require it's own specific function that can construct the expected event for proofing purposes. Second to this, each function that consumes an event must also equally persist information about which events have been consumed. The amount of architecture around each event-consumable function leads us to design the implementation of this to encapsulate each function into it's own contract containing all function-specific utilities and data.
 
 We recommend an event-consuming function to be encapsulated in it's own contract and for contracts under the Ion protocol to implement the interfaces defined.
