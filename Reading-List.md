@@ -1,6 +1,7 @@
 
 # Ion Articles
 - [Ion Stage 1 Blog Post](https://medium.com/clearmatics/cross-chain-atomic-swaps-fce21fe23768)
+- [Ion Stage 2: Towards a General Interoperability Protocol - Part 1](https://medium.com/clearmatics/ion-stage-2-toward-a-general-interoperability-protocol-part-1-d12b9d7316d3)
 
 # Trusted Relays
 - [Cryptobridge contracts](https://github.com/GridPlus/cryptobridge-contracts)
