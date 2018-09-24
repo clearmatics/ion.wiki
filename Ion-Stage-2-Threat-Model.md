@@ -33,53 +33,48 @@ Thus the scope is limited to the core components of the Ion interoperability fra
 Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Furthermore it is assumed that the blockchains between which interoperation is occuring are not corrupted.
 
 ## 2. Threat Structure Modelling
-The Ion framework logic diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
+The Ion framework sequence diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
 
-![Ion Logic Diagram](./images/ion-logic-diagram-cropped.png)
+![PlantUML model](./images/architecture-generic-flow.png):
 
-### Logical Workflow
+For a more detailed descripption of the architecture and logic flow please see the [Ion architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) and [Stage 1 Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification). The generic sequence diagram clearly shows the key assets of the Ion framework which are detailed below.
 
-#### 1.
-
-##### Description:
-
-
-
-##### Performed By:
-
-
-
-#### 2. 
-
-#### 3.
-
-#### 4.
-
-#### 5.
-
-#### 6.
-
-#### 7.
-
-#### 8.
-
-#### 9.
-
-#### 10.
-
-#### 11.
+The scope of the generic Ion framework threat model does not account for a malicious or incorrect instance of validation contract. Rather we assume that the blocks received by the Ion hub are, generally, validated appropriately. 
 
 ### Assets
-#### Persisted Block Headers
+
+#### Stored Blocks
+
+##### Description
 The key part of the Ion framework that allows the verification of external state transitions are the validated blockheaders stored by the hub contract.
 
 Block header data persisted by the Ion hub is located in two mappings:
 * `m_blockhashes`
 * `m_blockheaders`
 
-The first mapping `m_blockhashes` is a mapping of the blockhash to a boolean which is used to verify whether a block exists within the Ion hub or not. The second mapping `m_blockheaders` persists the data associated with blocks required to validate proofs submitted to Ion framework contracts. These mappings are important as they are the _source of truth_ for the execution Ion framework contracts.
+The first mapping `m_blockhashes` is a mapping of the blockhash to a boolean which is used to verify whether a block exists within the Ion hub or not. Second mapping `m_blockheaders` persists the data associated with blocks required to validate proofs submitted to Ion framework contracts - notably the transaction and receipt trie root hashes. These mappings are important as they are the _source of truth_ for the execution Ion framework contracts.
 
-Both mappings are only accessible internally through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of the Ion hub contract.
+##### Attack Surface
+Block header mapping are only accessible internally through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of the Ion hub contract.
+
+##### Potential Attacks and Prevention
+The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Consequentially the validation module is a threat surface.
+
+Blocks submitted through this here could be corrupted in two ways:
+    * Completely false 
+    * Correct block hash, incorrect block fields
+
+Both cases _should_ be prevented by the validation modules internal security. However as validation modules can be created by anyone the block storage hub should add a second layer of security.
+
+1. Submission of Completely Fraudulent Blocks
+The scenario where a completely incorrect block is submitted to the validation module is likely to occur. Escpecially where chains can fork potential users may submit blocks that do not originate from the longest chain. Though these should not be received by Ion it could occur. If blocks made it to Ion they could contain events that a contract may be able to consume.
+
+2. Submission of Partially Fraudulent Blocks
+A Byzantine user may wish to use valid transaction and receipt state tries with a new invalid hash. In order to prevent this from being performed Ion requires the RLP encoded block to be passed when adding a new block to the store. This RLP block can then be parsed and each field hashed together ensuring that the block is consistent.
+
+
+#### Continuous Execution Contracts
+
 
 ### Threat Agents
 Threat agents are actors who act maliciously within the system. Three threat agents are detailed below:
@@ -97,8 +92,6 @@ As blockchain are inherently open platforms they are vunerable to attack by outs
 
 ## Threat Model Analysis
 Shown below is a sequence diagram of the generic Ion framework. In the diagram the minimum steps are shown to register a chain for validation; execute a transaction on the external blockchain; submit the block with the executed transaction to the validation module; generate and verify proof of the transaction on the original blockchain and execute another transaction if the proof is successful. To perform the prior a minimum of 11 steps are required. Each step needs to be analysed separately to understand the actors involved and the potential threats possible.
-
-![PlantUML model](./images/architecture-generic-flow.png)
 
 
 ## Nomenclature
