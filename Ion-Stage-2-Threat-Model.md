@@ -33,9 +33,41 @@ Thus the scope is limited to the core components of the Ion interoperability fra
 Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Furthermore it is assumed that the blockchains between which interoperation is occuring are not corrupted.
 
 ## 2. Threat Structure Modelling
-Below is the Ion framework logic diagram, describing the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
+The Ion framework logic diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
 
 ![Ion Logic Diagram](./images/ion-logic-diagram-cropped.png)
+
+### Logical Workflow
+
+#### 1.
+
+##### Description:
+
+
+
+##### Performed By:
+
+
+
+#### 2. 
+
+#### 3.
+
+#### 4.
+
+#### 5.
+
+#### 6.
+
+#### 7.
+
+#### 8.
+
+#### 9.
+
+#### 10.
+
+#### 11.
 
 ### Assets
 #### Persisted Block Headers
