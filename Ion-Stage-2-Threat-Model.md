@@ -9,9 +9,9 @@ The threat model is compromised of 3 sections:
 2. Threat structure modelling
 3. Threat model analysis
 
-Section 1 gives a brief overview of the system and the scope of the threat model. Section 2 seeks to define the key assets which require protection and the surfaces through which attacks could be carried out. Finally section 3 offers analysis of the overall system and assesses the likelihood of any open attack surfaces from being used.
+Section 1 gives a brief overview of the system and defines the scope of the threat model. Section 2 outlines the key assets which require protection and the surfaces through which attacks could be carried out. Finally, section 3 offers analysis of the overall system and assesses the likelihood of any open attack surfaces from being used.
 
-## System Overview and Model Scope
+## 1. System Overview and Model Scope
 The Ion layer diagram shows the entire ecosystem required to utilise the Ion framework. The layer diagram below details the entire ecosystem.
 
 Broadly the system consists of three separate areas, the two blockchains and off-chain components. Given the two blockchains, referred to as A and B, chain A is the local chain and chain B the external chain, though these are relative relationships and chain A is the external chain from the perspective of chain A. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B. Included in the system is the off-chain tooling. Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being integral to the functioning of the Ion framework as they functions they perform are standardised and implemented in a number of languages there is no mandate to use any specific tool and users are indeed encouraged to develop their own.
@@ -32,7 +32,7 @@ Thus the scope is limited to the core components of the Ion interoperability fra
 
 Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Furthermore it is assumed that the blockchains between which interoperation is occuring are not corrupted.
 
-## Threat Structure Modelling
+## 2. Threat Structure Modelling
 Below is the Ion framework logic diagram, describing the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
 
 ![Ion Logic Diagram](./images/ion-logic-diagram-cropped.png)
@@ -72,7 +72,7 @@ Shown below is a sequence diagram of the generic Ion framework. In the diagram t
 ## Nomenclature
 
 | Word | Definition |
-|------| -----:|
+|:----:|-----|
 | **Asset** | Property or artifact that requires protection |
 | **Security Control** | A mechanism to protect an asset |
 | **Threat Agent** | Actor that wishes to attack an asset |
