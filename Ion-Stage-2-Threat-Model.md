@@ -1,7 +1,7 @@
 # Ion Framework Threat Model
 This document details the threat model of the Ion Interoperability Framework. The threat model objective is to identify they key assets of the the framework and analyse the precautions required for the robust and secure function of the Ion framework and development of the continuous execution contracts.
 
-Prior to reading this document please take the time to read Ion framework documentation found at the Ion wiki - [Ion Stage 2 Archtecture][1] and [Specification][2].
+Prior to reading this document please take the time to read Ion framework documentation found at the Ion wiki - [Ion Stage 2 Architecture][1] and [Specification][2].
 
 The threat model is compromised of 3 sections:
 
@@ -16,7 +16,11 @@ The Ion layer diagram shows the entire ecosystem required to utilise the Ion fra
 
 ![Ion Layer Diagram](./images/ion-layer-diagram.png)
 
-Broadly the system consists of a number of separate areas, the local blockchain, any external blockchain being interoperated with and any off-chain components. Given two blockchains A and B, chain A is the local chain and chain B the external chain, though these are relative relationships and chain A is the external chain from the perspective of chain A. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B. Included in the system is the off-chain tooling. Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being integral to the use of the Ion ionteroperability framework as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools for their workflow.
+Broadly the system consists of a number of separate areas, the local blockchain, any external blockchain being interoperated with and any off-chain components. Given two blockchains A and B, chain A is the local chain and chain B the external chain, though these are relative relationships and chain A is the external chain from the perspective of chain A.
+
+The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B. Included in the system is the off-chain tooling.
+
+Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being integral to the use of the Ion ionteroperability framework as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools for their workflow.
 
 * In Scope
     * Ion hub contract
@@ -57,7 +61,7 @@ The first mapping `m_blockhashes` is a mapping of the blockhash to a boolean whi
 ##### Attack Surface
 Block header mapping are only accessible internally through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of the Ion hub contract.
 
-##### Potential Attacks and Prevention
+##### Potential Attacks and Security Controls
 The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Consequentially the validation module is a threat surface.
 
 Blocks submitted through this here could be corrupted in two ways:
@@ -73,9 +77,6 @@ The scenario where a completely incorrect block is submitted to the validation m
 A Byzantine user may wish to use valid transaction and receipt state tries with a new invalid hash. In order to prevent this from being performed Ion requires the RLP encoded block to be passed when adding a new block to the store. This RLP block can then be parsed and each field hashed together ensuring that the block is consistent.
 
 
-#### Continuous Execution Contracts
-
-
 ### Threat Agents
 Threat agents are actors who act maliciously within the system. Three threat agents are detailed below:
 * Block validation developers
@@ -86,6 +87,7 @@ Threat agents are actors who act maliciously within the system. Three threat age
 The Ion framework depends on the assumption that blocks submitted to Ion via a validation contract are valid - where valid implies they form part of the blockchain being interoperated with. As the Ion framework is agnostic to the consensus mechanism being used the validation module can be implemented in many different ways it is assumed that validation modules are implemented to a standard that users are happy to accept for their requirements.
 
 #### Ion Framework Contract Developers
+To enable the execution of business logic across two separate blockchains continuous execution contracts need to be developed. These should be developed in pairs as the emission and consumption of events are required to follow the same format.
 
 #### Byzantine Actors
 As blockchain are inherently open platforms they are vunerable to attack by outside actors. Byzantine actors are those trying to use the contracts to their advantage.
