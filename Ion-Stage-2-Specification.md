@@ -584,39 +584,88 @@ contract Validation {
 #### Properties
 
 ##### constructor
-This constructor initialises our Validation contract with the genesis hash or ID of the chain on which the contract is deployed. Additionally it also defines the Ion contract with which the validation should connect.
+```
+Property:   constructor
+Purpose:    This constructor initialises our Validation contract with the genesis hash or ID of the chain on which the contract is deployed. Additionally it also defines the Ion contract with which the validation should connect.
+```
+
 
 ##### registeredIon
-Stores the address of the Ion contract being connected to.
+```
+Property:   registeredIon
+Purpose:    Stores the address of the Ion contract being connected to.
+```
+
 
 ##### chainId
-Genesis hash of the chain on which the Validation contract is deployed.
+```
+Property:   chainId
+Purpose:    Genesis hash of the chain on which the Validation contract is deployed.
+```
+
 
 ##### chains
-An array of all the chains which are registered with this validation contract
+```
+Property:   chains
+Purpose:    An array of all the chains which are registered with this validation contract
+```
+
 
 ##### m_blockhashes
-Mapping of the chainId and block hash, returning a bool to show if a block has been validated by the contract already.
+```
+Property:   m_blockhashes
+Purpose:    Mapping of the chainId and block hash, returning a bool to show if a block has been validated by the contract already.
+```
+
 
 ##### m_blockheaders
-Mapping of chainId, blockhash and struct that persists the data needed to perform validation and update the Ion contracts. Different implementations of the validation contract may require additional information in the `BlockHeader` struct.
+```
+Property:   m_blockheaders
+Purpose:    Mapping of chainId, blockhash and struct that persists the data needed to perform validation and update the Ion contracts. Different implementations of the validation contract may require additional information in the `BlockHeader` struct.
+```
+
 
 ##### onlyRegisteredChains
-Modifier that ensures only previously registered chains can be submitted to the validation contract.
+```
+Function:   onlyRegisteredChains
+Purpose:    Modifier that ensures only previously registered chains can be submitted to the validation contract.
+Arguments:  
+
+```
 
 #### Functions
 
 ##### RegisterChain
-This function instantiates the interoperability between a new chain and the chain on which the validation contract is deployed. Additionally it establishes the link between the Validation and Ion contracts.
+```
+Function:   RegisterChain
+Purpose:    This function instantiates the interoperability between a new chain and the chain on which the validation contract is deployed. Additionally it establishes the link between the Validation and Ion contracts.
+Arguments:  
+
+```
 
 ##### SubmitBlock
-Users submit blocks for validation to this function. As each consensus mechanism will utilise very different forms of validation this may be very different between contracts. However the function is responsible for calling both `addBlockHeaderToChain` and `addBlockHashToChain` which must remain identical to allow the Ion contract to be updated.
+```
+Function:   SubmitBlock
+Purpose:    Users submit blocks for validation to this function. As each consensus mechanism will utilise very different forms of validation this may be very different between contracts. However the function is responsible for calling both `addBlockHeaderToChain` and `addBlockHashToChain` which must remain identical to allow the Ion contract to be updated.
+Arguments:  
+
+```
 
 ##### addBlockHeaderToChain
-Called by `SubmitBlock` updating the Ion contract with the blockheader information of a validated block.
+```
+Function:   addBlockHeaderToChain
+Purpose:    Called by `SubmitBlock` updating the Ion contract with the blockheader information of a validated block.
+Arguments:  
+
+```
 
 ##### addBlockHashToChain
-Called by `SubmitBlock` updating the Ion contract with the blockhash of a validation block.
+```
+Function:   addBlockHashToChain
+Purpose:    Called by `SubmitBlock` updating the Ion contract with the blockhash of a validation block.
+Arguments:  
+
+```
 
 
 ### Summary
