@@ -16,12 +16,13 @@ The Ion layer diagram shows the entire ecosystem required to utilise the Ion fra
 
 ![Ion Layer Diagram](./images/ion-layer-diagram.png)
 
-Broadly the system consists of a number of separate areas, the local blockchain, any external blockchain being interoperated with and any off-chain components. Given two blockchains A and B, chain A is the local chain and chain B the external chain, though these are relative relationships and chain A is the external chain from the perspective of chain A.
+Broadly the system consists of a number of separate areas, the local blockchain, an external blockchain being interoperated with and a set of off-chain components.
 
-The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B. Included in the system is the off-chain tooling.
+Given two blockchains A and B chain A is the local chain and chain B the external chain, note that these relationships are respective. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B.
 
-Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being integral to the use of the Ion ionteroperability framework as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools for their workflow.
+A number of off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being a requisite part of the Ion ionteroperability framework, as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools that integrate most easily to their workflow.
 
+This threat model will only cover the in-scope components:
 * In Scope
     * Ion hub contract
     * Block validation module interface
@@ -32,9 +33,9 @@ Off-chain tools are required to generate a number of Patricia trie proofs and pe
     * Event trigger and consumption contract implementation
     * Off chain tools
 
-Thus the scope is limited to the core components of the Ion interoperability framework. The Ion hub contract is where the data key to interoperability between separate chains is persisted therefore the guarding of data held is the primary concern of any threat analysis.
+Thus the scope is limited to the core components of the Ion interoperability framework. The Ion hub contract is where the data key to interoperability between separate chains is persisted. Therefore the guarding of data held is the primary concern of this threat analysis.
 
-Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Furthermore it is assumed that the blockchains between which interoperation is occuring are not corrupted.
+Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Note that it is assumed that the consensus of the interoperating blockchains has not been corrupted.
 
 ## 2. Threat Structure Modelling
 The Ion framework sequence diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
@@ -61,7 +62,24 @@ The first mapping `m_blockhashes` is a mapping of the blockhash to a boolean whi
 ##### Attack Surface
 Block header mapping are only accessible internally through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of the Ion hub contract.
 
-##### Potential Attacks and Security Controls
+### Threat Agents
+Threat agents are actors who act maliciously within the system. Three threat agents are detailed below:
+* Block validation developers
+* Ion framework contract developers
+* Byzantine actors
+
+#### Validation Module Developers
+The Ion framework depends on the assumption that blocks submitted to Ion via a validation contract are valid - where valid implies they form part of the blockchain being interoperated with. As the Ion framework is agnostic to the consensus mechanism being used the validation module can be implemented in many different ways it is assumed that validation modules are implemented to a standard that users are happy to accept for their requirements.
+
+#### Ion Framework Contract Developers
+To enable the execution of business logic across two separate blockchains continuous execution contracts need to be developed. These should be developed in pairs as the emission and consumption of events are required to follow the same format.
+
+#### Byzantine Actors
+As blockchain are inherently open platforms they are vunerable to attack by outside actors. Byzantine actors are those trying to use the contracts to their advantage.
+
+### Security Controls
+
+#### Submission of Invalid Blocks
 The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Consequentially the validation module is a threat surface.
 
 Blocks submitted through this here could be corrupted in two ways:
@@ -76,25 +94,12 @@ The scenario where a completely incorrect block is submitted to the validation m
 2. Submission of Partially Fraudulent Blocks
 A Byzantine user may wish to use valid transaction and receipt state tries with a new invalid hash. In order to prevent this from being performed Ion requires the RLP encoded block to be passed when adding a new block to the store. This RLP block can then be parsed and each field hashed together ensuring that the block is consistent.
 
+#### Access to Block Storage
+All block that are queriable by continuous execution contracts are stored in the Ion hub. In order to prevent the existing blockheaders from being corrupted they are only accessible internally. Blocks can thus not be altered once they have successfully been committed to the storage in the Ion hub contract.
 
-### Threat Agents
-Threat agents are actors who act maliciously within the system. Three threat agents are detailed below:
-* Block validation developers
-* Ion framework contract developers
-* Byzantine actors
-
-#### Block Validation Developers
-The Ion framework depends on the assumption that blocks submitted to Ion via a validation contract are valid - where valid implies they form part of the blockchain being interoperated with. As the Ion framework is agnostic to the consensus mechanism being used the validation module can be implemented in many different ways it is assumed that validation modules are implemented to a standard that users are happy to accept for their requirements.
-
-#### Ion Framework Contract Developers
-To enable the execution of business logic across two separate blockchains continuous execution contracts need to be developed. These should be developed in pairs as the emission and consumption of events are required to follow the same format.
-
-#### Byzantine Actors
-As blockchain are inherently open platforms they are vunerable to attack by outside actors. Byzantine actors are those trying to use the contracts to their advantage.
 
 ## Threat Model Analysis
-Shown below is a sequence diagram of the generic Ion framework. In the diagram the minimum steps are shown to register a chain for validation; execute a transaction on the external blockchain; submit the block with the executed transaction to the validation module; generate and verify proof of the transaction on the original blockchain and execute another transaction if the proof is successful. To perform the prior a minimum of 11 steps are required. Each step needs to be analysed separately to understand the actors involved and the potential threats possible.
-
+In the previous sections a number of threats, attack surfaces and threat agents were identified. Additionally potential security controls were proposed.  
 
 ## Nomenclature
 
