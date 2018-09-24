@@ -70,14 +70,17 @@ Shown below is a sequence diagram of the generic Ion framework. In the diagram t
 
 
 ## Nomenclature
-**Asset** - Property or artifact that requires protection
-**Security Control** - A mechanism to protect an asset
-**Threat Agent** - Actor that wishes to attack an asset
-**Attack Surface** - Mechanism by which a threat agent attacks an asset
-**Threat** - The threat definition or outcome
-**Likelihood** - Ease of attack, easy to perform is more likely, harder to perform is less likely
-**Impact** - Consequences of a successful attack
-**Mitigation** - Risk management of attacks
+
+| Word | Definition |
+|------| -----:|
+| **Asset** | Property or artifact that requires protection |
+| **Security Control** | A mechanism to protect an asset |
+| **Threat Agent** | Actor that wishes to attack an asset |
+| **Attack Surface** | Mechanism by which a threat agent attacks an asset |
+| **Threat** | The threat definition or outcome |
+| **Likelihood** | Ease of attack, easy to perform is more likely, harder to perform is less likely |
+| **Impact** | Consequences of a successful attack |
+| **Mitigation** | Risk management of attacks |
 
 ## References
 [1]: https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture
