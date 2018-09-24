@@ -14,9 +14,9 @@ Section 1 gives a brief overview of the system and defines the scope of the thre
 ## 1. System Overview and Model Scope
 The Ion layer diagram shows the entire ecosystem required to utilise the Ion framework. The layer diagram below details the entire ecosystem.
 
-Broadly the system consists of three separate areas, the two blockchains and off-chain components. Given the two blockchains, referred to as A and B, chain A is the local chain and chain B the external chain, though these are relative relationships and chain A is the external chain from the perspective of chain A. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B. Included in the system is the off-chain tooling. Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being integral to the functioning of the Ion framework as they functions they perform are standardised and implemented in a number of languages there is no mandate to use any specific tool and users are indeed encouraged to develop their own.
-
 ![Ion Layer Diagram](./images/ion-layer-diagram.png)
+
+Broadly the system consists of a number of separate areas, the local blockchain, any external blockchain being interoperated with and any off-chain components. Given two blockchains A and B, chain A is the local chain and chain B the external chain, though these are relative relationships and chain A is the external chain from the perspective of chain A. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B. Included in the system is the off-chain tooling. Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being integral to the use of the Ion ionteroperability framework as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools for their workflow.
 
 * In Scope
     * Ion hub contract
