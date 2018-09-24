@@ -20,11 +20,7 @@ Broadly the system consists of a number of separate areas, the local blockchain,
 
 Given two blockchains A and B chain A is the local chain and chain B the external chain, note that these relationships are respective. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B.
 
-<<<<<<< HEAD
 A number of off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being a requisite part of the Ion ionteroperability framework, as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools that integrate most easily to their workflow.
-=======
-Off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks (all of these off chains tools are normaly provided by well known Ethereum implementations). Despite being integral to the use of the Ion ionteroperability framework as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools for their workflow.
->>>>>>> 8cc528ee0d44db28fd770e4be9bc81ba24ce2f63
 
 This threat model will only cover the in-scope components:
 * In Scope
@@ -38,12 +34,8 @@ This threat model will only cover the in-scope components:
     * Off chain tools
 
 Thus the scope is limited to the core components of the Ion interoperability framework. The Ion hub contract is where the data key to interoperability between separate chains is persisted. Therefore the guarding of data held is the primary concern of this threat analysis.
-
-<<<<<<< HEAD
+consumption
 Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Note that it is assumed that the consensus of the interoperating blockchains has not been corrupted.
-=======
-Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Furthermore it is assumed that the blockchains between which interoperation is occuring are not corrupted, and the mechanisms implemented that use the event consumption interface given are not flawed.
->>>>>>> 8cc528ee0d44db28fd770e4be9bc81ba24ce2f63
 
 ## 2. Threat Structure Modelling
 The Ion framework sequence diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
