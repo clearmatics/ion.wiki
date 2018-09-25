@@ -16,13 +16,14 @@ The Ion layer diagram shows the entire ecosystem required to utilise the Ion fra
 
 ![Ion Layer Diagram](./images/ion-layer-diagram.png)
 
-In its most basic for the Ion interoperability framework consists of a number of interacting systems, the local blockchain, an external blockchain and a set of off-chain components.
+In its most basic form the Ion interoperability framework consists of a number of interacting systems, the local blockchain, an external blockchain and a set of off-chain components.
 
-Given two blockchains A and B where chain A is the local chain and chain B the external chain, note that these relationships are respective. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B.
+Given two blockchains A and B, where chain A is the local chain and chain B the external chain, the Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B.
 
-A number of off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being a requisite part of the Ion ionteroperability framework, as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools that integrate most easily to their workflow.
+A number of off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being a requisite part of the Ion ionteroperability framework, as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools that integrate most readily with their workflow.
 
 This threat model will only cover the in-scope components:
+
 * In Scope
     * Ion hub contract
     * Block validation module interface
@@ -35,14 +36,16 @@ This threat model will only cover the in-scope components:
 
 The scope of the threat model is limited to the core components of the Ion interoperability framework. The Ion hub contract is where the data key to interoperability between separate chains is persisted.
 
-Individual threat analyses should be completed for specific implementations of the block validation modules and event consumption contracts. Throughout this document it is assumed that block validation modules and continuous execution contracts are implemented correctly. Additionally it is assumed that the consensus of the interoperating blockchains are not corrupted.
+Individual threat analyses should be completed for specific implementations of the block validation modules and event consumption contracts.
+
+Throughout this document it is assumed that block validation modules and continuous execution contracts are implemented correctly. Additionally it is assumed that the consensus of the interoperating blockchains are not corrupted.
 
 ## 2. Threat Structure Modelling
 The Ion framework sequence diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
 
 ![PlantUML model](./images/architecture-generic-flow.png)
 
-For a more detailed description of the architecture and logic flow please see the [Ion architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) and [Stage 1 Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification). The generic sequence diagram clearly shows the key assets of the Ion framework which are detailed below.
+For a more detailed description of the architecture and logic flow please see the Ion [architecture](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) and [specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification) documents. The generic sequence diagram clearly shows the key assets of the Ion framework which are detailed below.
 
 As previously iterated the generic Ion framework threat model does not account for a malicious or incorrect instance of validation contract. Rather we assume that the blocks received by the Ion hub are validated appropriately.
 
@@ -60,16 +63,15 @@ Block header data persisted by the Ion hub is located in two mappings:
 The first mapping `m_blockhashes` is a mapping of the blockhash to a boolean which is used to verify whether a block exists within the Ion hub or not. Second mapping `m_blockheaders` persists the data associated with blocks required to validate proofs submitted to Ion framework contracts - notably the transaction and receipt trie root hashes. These mappings are important as they are the _source of truth_ for the execution Ion framework contracts.
 
 ##### Attack Surface
-Block header mapping are only accessible internally through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of the Ion hub contract.
+Both block header mappings are only accessible through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of data persisted by the Ion hub contract.
 
 Potential attack vectors through this surface:
  * Corruption of persisted blocks
- * Submission of fraudulent block without using validation module
- * Submission of fraudulent and invalid block
- * Submission of fraudulent but valid block
+ * Submission of valid but coherent block
+ * Submission of invalid and incoherent block
 
 ##### Security Controls
-Detailed here are the methods used to assist in prevention of attack vectors.
+Detailed here are the methods used to prevent exploitation of listed attack vectors.
 
 ###### Corruption of Persisted Blocks
 As described previously block are persisted within the Ion block storage hub in two separate mappings `m_blockhashes` and `m_blockheaders`. Users should not be able to alter the information persisted within these mappings.
@@ -77,7 +79,7 @@ As described previously block are persisted within the Ion block storage hub in 
 In order to prevent this from occuring the only function that accesses the mappings is `addBlock()`. When submitting a new block via the `addBlock()` function it is required that the block hash has not been submitted previously. If the statement `require(!m_blockhashes[blockhash])` returns `true` the transaction will fail. This prevents users from performing any changes to existing blocks through this method.
 
 ###### Submission of Invalid But Coherent Blocks
-The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Under certain scenario, such as a fork in a proof of work chain, a block may be created that includes valid transactions but is not included in the longest chain of the external blockchain. This block would be "coherent" in the sense that it would hash correctly and appear for all intents and purposes valid. A byzantine user could levarage this block to perform a double spend.
+The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Under certain scenarios, such as a fork in a proof of work chain, a block may be created with valid transactions but is not included in the longest chain of the external blockchain. This block would be "coherent" in the sense that it would hash correctly and appear for all intents and purposes valid. A byzantine user could leverage this block to perform a double spend. Alternatively a byzantine user could create an invalid block that had all the same properties as a valid block.
 
 This attack has two variants:
 1. The block is submitted directly to `addBlock()`
@@ -92,7 +94,7 @@ In the second variant of submission of invalid coherent blocks via a registered 
 Users would be able to trust validation module that have been published by developers by compiling the published code and verifying the bytecode matches that persisted on the blockchain.
 
 ###### Submission of Fraudulent and Invalid Block
-A byzantine user could attempt to submit a modified block that was by block hash contained on the external blockchain but have edited the contents with fraudulent transactions. This _should_ be prevented by the implementation of the validation contract, however to ensure this the Ion block store contract requires that all blocks submitted via the `addBlock()` function are submitted as RLP encoded byte arrays which are then hashed to ensure data is coherent.
+A byzantine user could attempt to submit a modified block that was by block hash contained on the external blockchain but have edited the contents with fraudulent transactions. This _should_ be prevented by the implementation of the validation contract, however to ensure this the Ion block store contract requires that all blocks submitted via the `addBlock()` function are submitted as RLP encoded byte arrays which are then hashed to ensure data is coherent. If the blockhash is not identical to that supplied by the validation module the transaction fails.  
 
 ### Threat Agents
 Threat agents are actors who act maliciously within the system. Three threat agents are detailed below:
@@ -103,8 +105,14 @@ Threat agents are actors who act maliciously within the system. Three threat age
 #### Validation Module Developers
 The Ion framework depends on the assumption that blocks submitted to Ion via a validation contract are valid - where valid implies they form part of the blockchain being interoperated with. As the Ion framework is agnostic to the consensus mechanism being used the validation module can be implemented in many different ways it is assumed that validation modules are implemented to a standard that users are happy to accept for their requirements.
 
+In order to ensure that validation module developers cannot behave maliciously users should be recommended only to use published modules. The users could then compile the published contract and verify the bytecode produced was identical to that stored on the blockchain on which the module was deployed.
+
+Finally blocks would be stored in a mapping with the address of the deployed validation modules allowing users to specify blocks from validation modules they have audited.
+
 #### Ion Framework Contract Developers
 To enable the execution of business logic across two separate blockchains continuous execution contracts need to be developed. These should be developed in pairs as the emission and consumption of events are required to follow the same format.
+
+Developers could act maliciously and create contracts that do not behave as described. However ignoring the implementation of specific use cases developers should ensure that the blocks are queriable by the agreed validation module, thus preventing verification of transactions that have not occurred.
 
 #### Byzantine Actors
 As blockchain are inherently open platforms they are vunerable to attack by outside actors. Byzantine actors are those trying to use the contracts to their advantage.
@@ -113,11 +121,12 @@ As blockchain are inherently open platforms they are vunerable to attack by outs
 In the previous sections a number of threats, attack surfaces and threat agents were identified. Additionally potential security controls were proposed.
 
 A summary of the likely attack vectors are:
+
     * Submission of a block via a malicious implementation of validation module
 
 Though the threat model of specific implementation of the block validation module is out of scope, the most likely attack to leverage against the Ion interoperability framework comes from a malicious validation module that is registered with Ion. Thiis malicious validation module would be able to add coherent but invalid blocks to the block store.
 
-In order to prevent this we suggest using a registry of validation module, with the implementation open for all to see, allowing users to verify the validation module is implemented as described. Then blocks would be sorted by the address of the validation module. Users would then be able to ensure they were using a module which they felt was implemented to a standard that fits their requirements. However it is not possible to prevent malicious validation modules from being registered without restricting ability to registed modules.  
+In order to prevent this we suggest using a registry of validation module, with the implementation open for all to see, allowing users to verify the validation module is implemented as described. Then blocks would be sorted by the address of the validation module. Users would then be able to ensure they were using a module which they felt was implemented to a standard that fits their requirements. However it is not possible to prevent malicious validation modules from being registered without restricting ability to registed modules.
 
 
 ## Nomenclature
