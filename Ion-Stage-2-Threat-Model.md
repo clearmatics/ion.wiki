@@ -12,13 +12,13 @@ The threat model is compromised of 3 sections:
 Section 1 gives a brief overview of the system and defines the scope of the threat model. Section 2 outlines the key assets which require protection and the surfaces through which attacks could be carried out. Finally, section 3 offers analysis of the overall system and assesses the likelihood of any open attack surfaces from being used.
 
 ## 1. System Overview and Model Scope
-The Ion layer diagram shows the entire ecosystem required to utilise the Ion framework and it is presented below.
+The Ion layer diagram shows the entire ecosystem required to utilise the Ion framework and is presented below.
 
 ![Ion Layer Diagram](./images/ion-layer-diagram.png)
 
-Broadly the system consists of a number of separate areas, the local blockchain, an external blockchain being interoperated with and a set of off-chain components.
+In its most basic for the Ion interoperability framework consists of a number of interacting systems, the local blockchain, an external blockchain and a set of off-chain components.
 
-Given two blockchains A and B chain A is the local chain and chain B the external chain, note that these relationships are respective. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B.
+Given two blockchains A and B where chain A is the local chain and chain B the external chain, note that these relationships are respective. The Ion hub, block validation module and event consumption contracts are deployed on chain A. Conversely the event emitting contracts are deployed on the external chain B.
 
 A number of off-chain tools are required to generate a number of Patricia trie proofs and perform RLP encoding of blocks. Despite being a requisite part of the Ion ionteroperability framework, as they perform standardised functions that are implemented in a number of languages there is no mandate to use any specific tool. Indeed users are encouraged to develop their own tools that integrate most easily to their workflow.
 
@@ -26,16 +26,16 @@ This threat model will only cover the in-scope components:
 * In Scope
     * Ion hub contract
     * Block validation module interface
-    * Event trigger and consumption contract interfaces (it is important note that interfaces are not the same as the implmentation of the mechanisms, the later ones are the responsability of their own implementers, and a good point of attack if not handled carefully)
+    * Event trigger and consumption contract interfaces
 * Out of Scope
     * Turing-complete blockchain
     * Block validation module implementation
     * Event trigger and consumption contract implementation
     * Off chain tools
 
-Thus the scope is limited to the core components of the Ion interoperability framework. The Ion hub contract is where the data key to interoperability between separate chains is persisted. Therefore the guarding of data held is the primary concern of this threat analysis.
-consumption
-Individual threat analyses should be completed for specific implementations of the block validation modules and event contracts. Note that it is assumed that the consensus of the interoperating blockchains has not been corrupted.
+The scope of the threat model is limited to the core components of the Ion interoperability framework. The Ion hub contract is where the data key to interoperability between separate chains is persisted.
+
+Individual threat analyses should be completed for specific implementations of the block validation modules and event consumption contracts. Throughout this document it is assumed that block validation modules and continuous execution contracts are implemented correctly. Additionally it is assumed that the consensus of the interoperating blockchains are not corrupted.
 
 ## 2. Threat Structure Modelling
 The Ion framework sequence diagram shows the basic flow between interfaces during the deployment and execution of generic Ion event consumption contracts.
@@ -44,7 +44,7 @@ The Ion framework sequence diagram shows the basic flow between interfaces durin
 
 For a more detailed description of the architecture and logic flow please see the [Ion architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) and [Stage 1 Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification). The generic sequence diagram clearly shows the key assets of the Ion framework which are detailed below.
 
-The scope of the generic Ion framework threat model does not account for a malicious or incorrect instance of validation contract. Rather we assume that the blocks received by the Ion hub are, generally, validated appropriately. 
+As previously iterated the generic Ion framework threat model does not account for a malicious or incorrect instance of validation contract. Rather we assume that the blocks received by the Ion hub are validated appropriately.
 
 ### Assets
 
@@ -62,6 +62,38 @@ The first mapping `m_blockhashes` is a mapping of the blockhash to a boolean whi
 ##### Attack Surface
 Block header mapping are only accessible internally through the function `addBlock()`. The `addBlock()` function is a primary attack surface through which the through which an threat agent could attack the integrity of the Ion hub contract.
 
+Potential attack vectors through this surface:
+ * Corruption of persisted blocks
+ * Submission of fraudulent block without using validation module
+ * Submission of fraudulent and invalid block
+ * Submission of fraudulent but valid block
+
+##### Security Controls
+Detailed here are the methods used to assist in prevention of attack vectors.
+
+###### Corruption of Persisted Blocks
+As described previously block are persisted within the Ion block storage hub in two separate mappings `m_blockhashes` and `m_blockheaders`. Users should not be able to alter the information persisted within these mappings.
+
+In order to prevent this from occuring the only function that accesses the mappings is `addBlock()`. When submitting a new block via the `addBlock()` function it is required that the block hash has not been submitted previously. If the statement `require(!m_blockhashes[blockhash])` returns `true` the transaction will fail. This prevents users from performing any changes to existing blocks through this method.
+
+###### Submission of Invalid But Coherent Blocks
+The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Under certain scenario, such as a fork in a proof of work chain, a block may be created that includes valid transactions but is not included in the longest chain of the external blockchain. This block would be "coherent" in the sense that it would hash correctly and appear for all intents and purposes valid. A byzantine user could levarage this block to perform a double spend.
+
+This attack has two variants:
+1. The block is submitted directly to `addBlock()`
+2. The block is submitted via a validation module
+
+In the first scenario a byzantine user would take a block, and submit it directly to the Ion block store hub bypassing the validation module.
+
+This is prevented through requirement that `addBlock()` can only be executed successfully if `msg.sender` is a registered validation module - `require(m_validation_modules[msg.sender])`. This prevents individuals from submitting blocks at will, however it leads directly to the second variant.
+
+In the second variant of submission of invalid coherent blocks via a registered validation contract. This attack could be performed by registration of a malicious validation module. This attack is not preventable, however blocks stored by the Ion contract should in future be sorted by the validation module address which would segregate blocks so users could specifically request blocks that have been validated by a module they trust.
+
+Users would be able to trust validation module that have been published by developers by compiling the published code and verifying the bytecode matches that persisted on the blockchain.
+
+###### Submission of Fraudulent and Invalid Block
+A byzantine user could attempt to submit a modified block that was by block hash contained on the external blockchain but have edited the contents with fraudulent transactions. This _should_ be prevented by the implementation of the validation contract, however to ensure this the Ion block store contract requires that all blocks submitted via the `addBlock()` function are submitted as RLP encoded byte arrays which are then hashed to ensure data is coherent.
+
 ### Threat Agents
 Threat agents are actors who act maliciously within the system. Three threat agents are detailed below:
 * Block validation developers
@@ -77,29 +109,16 @@ To enable the execution of business logic across two separate blockchains contin
 #### Byzantine Actors
 As blockchain are inherently open platforms they are vunerable to attack by outside actors. Byzantine actors are those trying to use the contracts to their advantage.
 
-### Security Controls
-
-#### Submission of Invalid Blocks
-The continuous execution contracts anticipate that any block queried will only be available if it has been validated by an appropriate validation module. Consequentially the validation module is a threat surface.
-
-Blocks submitted through this here could be corrupted in two ways:
-* Completely false 
-* Correct block hash, incorrect block fields
-
-Both cases _should_ be prevented by the validation modules internal security. However as validation modules can be created by anyone the block storage hub should add a second layer of security.
-
-1. Submission of Completely Fraudulent Blocks
-The scenario where a completely incorrect block is submitted to the validation module is likely to occur. Especially where chains can fork, potential users may submit blocks that do not originate from the longest chain. Though these should not be received by Ion it could occur. If blocks made it to Ion they could contain events that a contract may be able to consume.
-
-2. Submission of Partially Fraudulent Blocks
-A Byzantine user may wish to use valid transaction and receipt state tries with a new invalid hash. In order to prevent this from being performed Ion requires the RLP encoded block to be passed when adding a new block to the store. This RLP block can then be parsed and each field hashed together ensuring that the block is consistent.
-
-#### Access to Block Storage
-All block that are queriable by continuous execution contracts are stored in the Ion hub. In order to prevent the existing blockheaders from being corrupted they are only accessible internally. Blocks can thus not be altered once they have successfully been committed to the storage in the Ion hub contract.
-
-
 ## Threat Model Analysis
-In the previous sections a number of threats, attack surfaces and threat agents were identified. Additionally potential security controls were proposed.  
+In the previous sections a number of threats, attack surfaces and threat agents were identified. Additionally potential security controls were proposed.
+
+A summary of the likely attack vectors are:
+    * Submission of a block via a malicious implementation of validation module
+
+Though the threat model of specific implementation of the block validation module is out of scope, the most likely attack to leverage against the Ion interoperability framework comes from a malicious validation module that is registered with Ion. Thiis malicious validation module would be able to add coherent but invalid blocks to the block store.
+
+In order to prevent this we suggest using a registry of validation module, with the implementation open for all to see, allowing users to verify the validation module is implemented as described. Then blocks would be sorted by the address of the validation module. Users would then be able to ensure they were using a module which they felt was implemented to a standard that fits their requirements. However it is not possible to prevent malicious validation modules from being registered without restricting ability to registed modules.  
+
 
 ## Nomenclature
 
