@@ -105,6 +105,10 @@ Threat agents are actors who act maliciously within the system. Three threat age
 #### Validation Module Developers
 The Ion framework depends on the assumption that blocks submitted to Ion via a validation contract are valid - where valid implies they form part of the blockchain being interoperated with. As the Ion framework is agnostic to the consensus mechanism being used the validation module can be implemented in many different ways it is assumed that validation modules are implemented to a standard that users are happy to accept for their requirements.
 
+##### Attack Surface
+Malicious implementation of validation modules by developers is a likely attack surface through which the Ion framework could be corrupted. There is by design no restriction on who can develop and register a new validation module with the Ion block storage hub. This means there is no way to prevent somebody creating their own module which accepts any block.
+
+##### Security Control
 In order to ensure that validation module developers cannot behave maliciously users should be recommended only to use published modules. The users could then compile the published contract and verify the bytecode produced was identical to that stored on the blockchain on which the module was deployed.
 
 Finally blocks would be stored in a mapping with the address of the deployed validation modules allowing users to specify blocks from validation modules they have audited.
@@ -112,7 +116,13 @@ Finally blocks would be stored in a mapping with the address of the deployed val
 #### Ion Framework Contract Developers
 To enable the execution of business logic across two separate blockchains continuous execution contracts need to be developed. These should be developed in pairs as the emission and consumption of events are required to follow the same format.
 
-Developers could act maliciously and create contracts that do not behave as described. However ignoring the implementation of specific use cases developers should ensure that the blocks are queriable by the agreed validation module, thus preventing verification of transactions that have not occurred.
+##### Attack Surface
+Developers could act maliciously and create contracts that do not behave as described. This could vary from completely bypassing the Ion hub block store or knowingly referencing invalid blocks.
+
+Specific implementations of the continuous execution contracts should receive their own threat model and analysis.
+
+##### Security Control
+To allow users to ensure that the users are able to understand the contract with which they are interacting comtinuous execution contracts should be published by developers to audit that the code deployed at the given address is as described.
 
 #### Byzantine Actors
 As blockchain are inherently open platforms they are vunerable to attack by outside actors. Byzantine actors are those trying to use the contracts to their advantage.
@@ -120,18 +130,32 @@ As blockchain are inherently open platforms they are vunerable to attack by outs
 ## Threat Model Analysis
 In the previous sections a number of threats, attack surfaces and threat agents were identified. Additionally potential security controls were proposed.
 
-A summary of the likely attack vectors are:
+### Summary of Likely Attack Vectors
+* Submission of a block via a malicious implementation of validation module
+* Execution of a transaction through malicious implementation of continuous execution contract
 
-    * Submission of a block via a malicious implementation of validation module
+#### Submission of a block via a malicious implementation of validation module
+Though the threat model of specific implementation of the block validation module is out of scope, the most likely attack to leverage against the Ion interoperability framework comes from a malicious validation module that is registered with Ion. This malicious validation module would be able to add coherent but invalid blocks to the block store.
 
-Though the threat model of specific implementation of the block validation module is out of scope, the most likely attack to leverage against the Ion interoperability framework comes from a malicious validation module that is registered with Ion. Thiis malicious validation module would be able to add coherent but invalid blocks to the block store.
+Impact of the corruption of the block store would be significant as many users could be affected by such an attack.
 
 In order to prevent this we suggest using a registry of validation module, with the implementation open for all to see, allowing users to verify the validation module is implemented as described. Then blocks would be sorted by the address of the validation module. Users would then be able to ensure they were using a module which they felt was implemented to a standard that fits their requirements. However it is not possible to prevent malicious validation modules from being registered without restricting ability to registed modules.
+
+#### Execution of a transaction through malicious implementation of continuous execution contract
+Continuous execution contracts should implement the required interfaces to properly query the Ion block store. However as previously iterated developers are not prevented from implementing malicious contracts.
+
+In comparison to the submission of invalid blocks the impact of malicious implementations of continuous execution contracts would be limited to only the counterparties involved in their execution.
+
+Preventing users from interacting with contracts that do not behave as described should be implemented through an open registry of continuous execution contracts. Users would then be able to verify that the bytecode stored matched that of the compiled solidity code.
+
+### Conclusion
+A threat model for the generic Ion interoperability framework has been given, showing that agnostic of specific implementation of the validation module and continuous execution contracts the framework is able to perform cross-chain interoperability. Additionally a number of recommendations are made to prevent honest users from being exploited by byzantine users when using the Ion framework.
+
 
 
 ## Nomenclature
 
-| Word | Definition |
+| | Definition |
 |:----:|-----|
 | **Asset** | Property or artifact that requires protection |
 | **Security Control** | A mechanism to protect an asset |
