@@ -10,7 +10,7 @@
 
 [Phase 1 Specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification)
 
-[Phase 2 Payment-versus-Payment Proof of Concept]()
+[Phase 1 Threat Model](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Threat-Model)
 
 [Validation Module - Clique](https://github.com/clearmatics/ion/wiki/Validation-Module-Clique)
 
