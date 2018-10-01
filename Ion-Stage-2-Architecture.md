@@ -6,6 +6,8 @@ Ion Stage 2 separates the cross chain payment use case from the interoperability
 
 As we move towards a universal model of blockchain interoperability, the core design of Ion Stage 2 revolves around continuous execution of functions across turing-complete blockchains. This requires that the execution of a function on blockchain A is able to be trigger the execution of another function on blockchain B, known as event emission and consumption respectively. 
 
+Phase 1 involves our PoC of implementing a validation contract that replicates the Clique (Proof of Authority) consensus mechanism in order to verify correct incoming blocks.
+
 To consume an event that occurred on chain A we must be able to verify the successful execution of the specific transaction on chain B. Proving on chain B that a transaction occurred on chain A requires three separate but linked steps:
 1. Propogation of the state of chain A to chain B
 2. Proof that the state transition occurred
