@@ -2,15 +2,15 @@
 
 This is part of a series of blog posts that explores the latest developments in interoperability here at Clearmatics. Follow our progress on Github and check out the rest of this blog series [here](https://medium.com/clearmatics/tagged/interoperability)!
 
-**In blog post 1 we introduced the Ion Interoperability Framework which allows for continuous execution of logic across multiple Turing-complete blockchains. Following this we introduced the concept of the validation module and how this was implemented for Clique Proof-of-Authority. In this blog post we'll talk about how state transitions are verified and contracts are built which depend upon transactions occuring on external chains!**
+In blog post 1 we introduced the Ion Interoperability Framework which allows for continuous execution of logic across multiple Turing-complete blockchains. Following this we introduced the concept of the validation module and how this was implemented for Clique Proof-of-Authority. In this blog post we'll talk about how state transitions are verified and contracts are built which depend upon transactions occuring on external chains!
 
 In order to draw cross-dependence on some arbitrary state between chains, state must first be passed between these chains. Once passed, we can use each chain's specific state verification mechanisms as part of a smart contract to prove any state transition to have occurred in any given block. Now that we have learnt how blocks are fetched, submitted and validated in part 2 of our blog series, we'll now learn how we use this block information to facilitate interoperation.
 
-**We call this continuous execution, as we build contracts that execute dependent on proofs of state transitions that occur on external chains. This can be extended to an interconnected network of blockchains with the ability to create complex chains of logic to fulfill specific business requirements.**
+Continuous execution was a concept briefly noted in the introductory blog post and is a key part of what we intend to facilitate with Ion. What exactly is it? It is the ability to be able to execute, in series, a set of functions across different contracts across different chains in a provable sequence to create the interconnected network of blockchains.
 
-Continuous execution was a concept briefly noted in the introductory blog post and is a key part of what we intend to facilitate with Ion. What exactly is it? It is the ability to be able to execute, in series, a set of functions across different contracts across different chains in a provable sequence to create the interconnected network of blockchains. How does Ion achieve this?
+We call this continuous execution, as we build contracts that execute dependent on proofs of state transitions that occur on external chains. This can be extended to an interconnected network of blockchains with the ability to create complex chains of logic to fulfill specific business requirements.
 
-~## Event Consumption~
+How does Ion achieve this?
 
 ## How does Continuous Execution Work?
 
