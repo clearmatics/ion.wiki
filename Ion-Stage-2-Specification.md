@@ -67,7 +67,7 @@ Once a chain has been added whenever the validation receives a new block and suc
 ```
 Function: addBlockHash
 Purpose: Appends a hash to mapping of valid blockhashes to boolean, if a blockhash is true in this mapping it is considered valid
-Arguements:
+Arguments:
   * hash (bytes32: hash of a specific block)
 ```
 
@@ -75,7 +75,7 @@ Arguements:
 ```
 Function: addBlockHeader
 Purpose: Appends the transaction and root hash to a mapping of block hash to struct, required for the state transition proofs
-Arguements:
+Arguments:
   * hash (bytes32: hash of a specific block)
   * txRootHash (bytes32: transaction root hash of the block mapping)
   * receiptRootHash (bytes32: receipt root hash of the block mapping)
@@ -249,7 +249,7 @@ Purpose:    Array of all id's of blockchains that have been registered and will 
 ```
 Property:   Mapping
 Purpose:    Maps all id's of blockchains that have been registered and can be interoperated with returning true or false if registered or not respectively.
-Arguements:
+Arguments:
     * id (bytes32) -> (boolean)
 ```
 
