@@ -1,0 +1,106 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Ethereum Network"
+participant SA as "State"
+participant FA as "Fabric Block Storage"
+participant IA as "Ion Hub"
+participant EA as "Function Execution"
+end box
+
+actor AA as "Alice"
+
+box "Fabric Channel"
+participant CB as "Chaincode"
+participant DB as "Local Ledger"
+end box
+
+== Register Fabric Channel With Block Store ==
+group Register Fabric Chain
+    AA -> IA: addChain(storage.address, channelId)
+    SA --[#000000]>> SA : block mined
+end group
+
+== Execute Trigger Chaincode ==
+group Invoke Trigger Chaincode
+    AA -> CB : invoke(trigger())
+    DB --[#000000]>> DB : block ordered
+end group
+
+== Submit Block to Ion Storage Contracts ==
+AA<<--[#555555]>>DB : [query block and encode]
+group Submit Block to Ion
+    AA -> IA : storeBlock(storage.address, channelId, blockHash, encodedBlockData)
+    IA -> FA : addBlock(channelId, blockHash, encodedBlockData)
+    FA -> FA : channelObject = endodedBlockData.toRLPItem()
+    group Retrieve Channel
+        FA -> FA : channel = m_channels[channelObject[0]]
+        
+        group Retrieve Block
+            FA -> FA : block = decodeBlockObject(channel.id, channelObject[1])
+            FA -> FA : blockRLP = channelObject[1].toRLPItem()
+            group Retrieve Transactions
+                FA -> FA : block.transations[:] = decodeTxObject(blockRLP[:])
+                group Store Individual Transaction
+                    FA -> FA : txId=txRLP[0]
+                    FA -> FA : m_transactions_exist[txId]=true
+                    FA -> FA : m_transactions[txId].m_nsrw=txRLP[1]
+                end group
+            end group
+        end group
+        FA -> FA : channel.blocks[block.hash]=true
+        FA -> FA : channel.m_blocks[block.hash]=block
+    end group
+    SA --[#000000]>> SA : block mined
+end group
+
+== Execute Function ==
+group Execute Event Consumption Function
+    AA -> EA : verifyAndExecute(storage.address, channelId, blockHash, txHash, readSet, writeSet)
+    group Verify Transaction Occured
+        EA -> FA : verifyTransaction(channelId, blockHash, txHash, readSet, writeSet)
+        group Retrieve Channel
+            FA -> FA : channel=m_channel[channelId]
+            group Failure: Channel does not exist
+                FA -> EA: revert()
+            end group
+        end group        
+
+        group Retrieve Block
+            FA -> FA : require(channel.m_blocks==true)
+            group Failure: Block does not exist
+                FA -> EA: revert()
+            end group
+            FA -> FA : block=channel.blocks
+        end group
+
+        group Retrieve Transaction
+            FA -> FA : require(m_transactions_exist==true)
+            group Failure: Transaction does not exist
+                FA -> EA: revert()
+            end group
+            FA -> FA : tx=m_transactions[txHash]
+        end group
+
+        group Retrieve RW Sets
+            FA -> FA : rwSet=tx.m_nsrw[txHash]
+            FA -> FA : require(rwSet.reads==readSet)
+            group Failure: Readset Invalid
+                FA -> EA: revert()
+            end group
+            FA -> FA : require(rwSet.writes==writeSet)
+            group Failure: Writeset Invalid
+                FA -> EA: revert()
+            end group
+        end group
+        EA -> EA : executeFunction()
+    end group
+
+    SA --[#000000]>> SA : block mined
+
+
+end group
+
+@enduml
