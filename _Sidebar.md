@@ -11,21 +11,21 @@
 * [Specification](https://github.com/clearmatics/ion/wiki/Ethereum-Specification)
 * [Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
+##### Implementations
+
+[Validation - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation-Clique)
+
 #### Hyperledger Fabric
 * [Architecture]()
 * [Specification]()
 * [Threat Model]()
 
-#### Implementations
-
-[Validation Module - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation-Clique)
-
 ### Fabric Integration
-[Fabric Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
+[Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
 
-[Fabric Specification](https://github.com/clearmatics/ion/wiki/)
+[Specification](https://github.com/clearmatics/ion/wiki/)
 
-[Fabric Threat Model](https://github.com/clearmatics/ion/wiki/)
+[Threat Model](https://github.com/clearmatics/ion/wiki/)
 
 #### Implementations
 
