@@ -2,58 +2,246 @@
 The Ion interoperability framework uses modular validation to allow interoperability with blockchains of any consensus protocol. For the Ion Stage 2 Phase 1 release a validation module implementation using Clique Proof of Authority was used. This document describes the design of that specific contract.
 
 A sequence diagram for the Clique Proof of Authority validation module is given below:
-[PlantUML Model](./images/validation-clique-flow.png)
+
+![PlantUML Model](https://raw.githubusercontent.com/wiki/clearmatics/ion/images/validation-clique-flow.png)
 
 #### Clique Validation Contract
 ```
-contract Validation {
-    address registeredIon;
-    bytes32 public chainId;
+pragma solidity ^0.4.23;
+
+import "../libraries/ECVerify.sol";
+import "../libraries/RLP.sol";
+import "../libraries/SolidityUtils.sol";
+import "../IonCompatible.sol";
+import "../storage/BlockStore.sol";
+
+contract Clique is IonCompatible {
+    using RLP for RLP.RLPItem;
+    using RLP for RLP.Iterator;
+    using RLP for bytes;
 
     struct BlockHeader {
-        uint256 blockHeight;
-		bytes32 latestHash; 
-		bytes32 prevBlockHash;
+        uint256 blockNumber;
+	bytes32 blockHash;
+	bytes32 prevBlockHash;
         bytes32 txRootHash;
         bytes32 receiptRootHash;
 	}
 
+    struct Metadata {
+        address[] validators;
+        mapping (address => bool) m_validators;
+        mapping (address => uint256) m_proposals;
+        uint256 threshold;
+    }
+
+    event GenesisCreated(bytes32 chainId, bytes32 blockHash);
+    event BlockSubmitted(bytes32 chainId, bytes32 blockHash);
+
+    modifier onlyRegisteredChains(bytes32 _id) {
+        require(chains[_id], "Chain is not registered");
+        _;
+    }
+
     mapping (bytes32 => bool) public chains;
     mapping (bytes32 => mapping (bytes32 => bool)) public m_blockhashes;
-	mapping (bytes32 => mapping (bytes32 => BlockHeader)) public m_blockheaders;
-	mapping (bytes32 => mapping (address => bool)) public m_validators;
-    mapping (bytes32 => uint256) public m_threshold;
-	mapping (bytes32 => mapping (address => bool)) public m_validators;
-	mapping (bytes32 => mapping (address => uint256)) public m_proposals;
+    mapping (bytes32 => mapping (bytes32 => BlockHeader)) public m_blockheaders;
+    mapping (bytes32 => mapping (bytes32 => Metadata)) public m_blockmetadata;
+    mapping (bytes32 => bytes32[]) public heads;
 
-    event broadcastSignature(address signer);
-	event broadcastHash(bytes32 blockHash);
+	constructor (address _ionAddr) IonCompatible(_ionAddr) public {}
 
-    constructor (bytes32 id) public {
-		chainId = id;
-	}
+/* =====================================================================================================================
 
-    function RegisterChain(bytes32 id, bytes32 genesisHash, address[] validators) public {
-        ...
+        Public Functions
+
+   =====================================================================================================================
+*/
+    function register() public returns (bool) {
+        ion.registerValidationModule();
+        return true;
     }
 
-    function SubmitBlock(bytes32 id, , bytes rlpBlockHeader, bytes rlpSignedBlockHeader) onlyRegisteredChains(_id) public {
-        ...
+    function RegisterChain(bytes32 _chainId, address[] _validators, bytes32 _genesisBlockHash, address _storeAddr) public {
+        require( _chainId != ion.chainId(), "Cannot add this chain id to chain register" );
+
+        if (chains[_chainId]) {
+            require( !m_blockhashes[_chainId][_genesisBlockHash], "Chain already exists with identical genesis" );
+        } else {
+            chains[_chainId] = true;
+            ion.addChain(_storeAddr, _chainId);
+        }
+
+        addGenesisBlock(_chainId, _validators, _genesisBlockHash);
     }
 
-    function addBlockHeaderToChain(bytes32 id, bytes32 hash, bytes32 parentHash, bytes32 txRootHash, bytes32 receiptRootHash, uint256 height) internal {
-        ...
+    function SubmitBlock(bytes32 _chainId, bytes _rlpUnsignedBlockHeader, bytes _rlpSignedBlockHeader, address _storageAddr) onlyRegisteredChains(_chainId) public {
+        RLP.RLPItem[] memory header = _rlpUnsignedBlockHeader.toRLPItem().toList();
+        RLP.RLPItem[] memory signedHeader = _rlpSignedBlockHeader.toRLPItem().toList();
+        require( header.length == signedHeader.length, "Header properties length mismatch" );
 
+        for (uint256 i=0; i<signedHeader.length; i++) {
+            // Skip extra data field
+            if (i==12) {
+                bytes memory extraData = new bytes(32);
+                bytes memory extraDataSigned = new bytes(32);
+                SolUtils.BytesToBytes(extraData, signedHeader[i].toBytes(), 2);
+                SolUtils.BytesToBytes(extraDataSigned, header[i].toBytes(), 1);
+                require(keccak256(extraDataSigned) == keccak256(extraData), "Header data doesn't match!");
+            } else {
+                require(keccak256(header[i].toBytes()) == keccak256(signedHeader[i].toBytes()), "Header data doesn't match!");
+            }
+        }
+
+		bytes32 parentBlockHash = SolUtils.BytesToBytes32(header[0].toBytes(), 1);
+		require( m_blockhashes[_chainId][parentBlockHash], "Not child of previous block!" );
+        require( checkSignature(_chainId, signedHeader[12].toBytes(), _rlpUnsignedBlockHeader, parentBlockHash), "Signer is not validator" );
+
+        addProposal(_chainId, SolUtils.BytesToAddress(header[2].toBytes(), 1), keccak256(_rlpSignedBlockHeader), parentBlockHash);
+        storeBlock(_chainId, keccak256(_rlpSignedBlockHeader), parentBlockHash, SolUtils.BytesToBytes32(header[4].toBytes(), 1), SolUtils.BytesToBytes32(header[5].toBytes(), 1), header[8].toUint(), _rlpSignedBlockHeader, _storageAddr);
+        shiftHead(_chainId, keccak256(_rlpSignedBlockHeader), parentBlockHash);
+
+        emit BlockSubmitted(_chainId, keccak256(_rlpSignedBlockHeader));
     }
 
-    function addBlockHashToChain(bytes32 id, bytes32 hash) internal {
-        ...
+
+/* =====================================================================================================================
+
+        Internal Functions
+
+   =====================================================================================================================
+*/
+
+    function addGenesisBlock(bytes32 _chainId, address[] _validators, bytes32 _genesisBlockHash) internal {
+        BlockHeader storage header = m_blockheaders[_chainId][_genesisBlockHash];
+        header.blockNumber = 0;
+        header.blockHash = _genesisBlockHash;
+
+        Metadata storage metadata = m_blockmetadata[_chainId][_genesisBlockHash];
+        metadata.validators = _validators;
+
+        for (uint256 i = 0; i < _validators.length; i++) {
+            metadata.m_validators[_validators[i]] = true;
+        }
+        metadata.threshold = (_validators.length/2) + 1;
+
+        m_blockhashes[_chainId][_genesisBlockHash] = true;
+        shiftHead(_chainId, _genesisBlockHash, 0x0);
+
+        emit GenesisCreated(_chainId, _genesisBlockHash);
     }
 
-    modifier onlyRegisteredChains(bytes32 id) {
-        ...
+    function checkSignature(bytes32 _chainId, bytes _extraData, bytes _rlpBlockHeader, bytes32 _parentBlockHash) internal view returns (bool) {
+        bytes memory extraDataSig = new bytes(65);
+        uint256 length = _extraData.length;
+        SolUtils.BytesToBytes(extraDataSig, _extraData, length-65);
+
+        address sigAddr = ECVerify.ecrecovery(keccak256(_rlpBlockHeader), extraDataSig);
+        Metadata storage parentMetadata = m_blockmetadata[_chainId][_parentBlockHash];
+
+	return parentMetadata.m_validators[sigAddr];
+    }
+
+    function addProposal(bytes32 _chainId, address _candidate, bytes32 _blockHash, bytes32 _parentBlockHash) internal {
+        Metadata storage parentMetadata = m_blockmetadata[_chainId][_parentBlockHash];
+        Metadata storage metadata = m_blockmetadata[_chainId][_blockHash];
+
+        if (_candidate != 0x0) {
+            uint newVoteCount;
+            uint newThreshold = metadata.threshold;
+            address[] storage newValidators = metadata.validators;
+
+            if ( (parentMetadata.m_proposals[_candidate] + 1) >= parentMetadata.threshold && !parentMetadata.m_validators[_candidate]) {
+                newVoteCount = 0;
+
+                for (uint i = 0; i < parentMetadata.validators.length; i++) {
+                    newValidators.push(parentMetadata.validators[i]);
+                }
+                newValidators.push(_candidate);
+            } else if ( (parentMetadata.m_proposals[_candidate] + 1) >= parentMetadata.threshold && parentMetadata.m_validators[_candidate]) {
+                newVoteCount = 0;
+
+                for (uint j = 0; j < parentMetadata.validators.length; j++) {
+                    if (parentMetadata.validators[j] != _candidate) {
+                        newValidators.push(parentMetadata.validators[j]);
+                    }
+                }
+            } else {
+                newVoteCount = parentMetadata.m_proposals[_candidate] + 1;
+
+                for (uint k = 0; k < parentMetadata.validators.length; k++) {
+                    newValidators.push(parentMetadata.validators[k]);
+                }
+            }
+
+            metadata.m_proposals[_candidate] = newVoteCount;
+            newThreshold = (newValidators.length/2) + 1;
+
+            for (uint vi = 0; vi < newValidators.length; vi++) {
+                metadata.m_validators[newValidators[vi]] = true;
+                if (newValidators[vi] != _candidate) {
+                    metadata.m_proposals[newValidators[vi]] = parentMetadata.m_proposals[newValidators[vi]];
+                }
+            }
+        } else {
+            metadata.validators = parentMetadata.validators;
+            metadata.threshold = parentMetadata.threshold;
+
+            for (uint pi = 0; pi < parentMetadata.validators.length; pi++) {
+                metadata.m_validators[parentMetadata.validators[pi]] = true;
+                metadata.m_proposals[parentMetadata.validators[pi]] = parentMetadata.m_proposals[parentMetadata.validators[pi]];
+            }
+        }
+    }
+
+    function storeBlock(
+        bytes32 _chainId,
+        bytes32 _hash,
+        bytes32 _parentHash,
+        bytes32 _txRootHash,
+        bytes32 _receiptRootHash,
+        uint256 _height,
+        bytes _rlpBlockHeader,
+        address _storageAddr
+    ) internal {
+        m_blockhashes[_chainId][_hash] = true;
+
+        BlockHeader storage header = m_blockheaders[_chainId][_hash];
+        header.blockNumber = _height;
+        header.blockHash = _hash;
+        header.prevBlockHash = _parentHash;
+        header.txRootHash = _txRootHash;
+        header.receiptRootHash = _receiptRootHash;
+
+        ion.storeBlock(_storageAddr, _chainId, _rlpBlockHeader);
+    }
+
+    function shiftHead(bytes32 _chainId, bytes32 _childHash, bytes32 _parentHash) public {
+        int index = -1;
+        bytes32[] storage chainHeads = heads[_chainId];
+
+        for (uint i = 0; i < chainHeads.length; i++) {
+            if (chainHeads[i] == _parentHash) {
+                index = int(i);
+
+                delete chainHeads[uint(index)];
+                chainHeads[uint(index)] = _childHash;
+
+                return;
+            }
+        }
+        chainHeads.push(_childHash);
+    }
+
+    function getValidators(bytes32 _chainId, bytes32 _blockHash) public view returns (address[]) {
+        return m_blockmetadata[_chainId][_blockHash].validators;
+    }
+
+    function getProposal(bytes32 _chainId, bytes32 _blockHash, address _candidate) public view returns (uint256) {
+        return m_blockmetadata[_chainId][_blockHash].m_proposals[_candidate];
     }
 }
+
 ```
 #### Clique Specific Properties
 The core functions and other properties are identical to those found in the generic validation module specifications - [see here](https://github.com/clearmatics/ion/wiki/Ethereum-Specification#block-validation-module). However to support the functionality of the Clique block validation a number of changes are made to the implementation of the validation module.
