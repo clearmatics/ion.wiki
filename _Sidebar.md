@@ -13,7 +13,7 @@
 
 ##### Implementations
 
-[Validation - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation-Clique)
+[Validation - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation---Clique-PoA)
 
 #### Hyperledger Fabric
 * [Architecture]()
