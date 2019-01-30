@@ -1,0 +1,38 @@
+@startuml
+' http://plantuml.com/skinparam.html
+skinparam handwritten true
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+title Ion Framework Overview
+
+package "Blockchain A" as BA <<Database>> {
+object Ion
+
+Ion : []BlockMap = [0x1234,0x56789,...]
+
+object Validation
+
+Validation : RegisterChain(chainID)
+Validation : BlockValidation(block)
+
+object EventConsumptionContract
+
+EventConsumptionContract : VerifyEvent(blockHash, eventName)
+
+Validation -down-> Ion
+Ion <-up- EventConsumptionContract
+}
+
+note "Blocks are submited to Validation \nafter chain is registered." as N2
+Validation <.. N2
+N2 .. BB
+
+package "Blockchain B" as BB <<Database>> {
+
+object EventTriggerFunctionContract
+EventTriggerFunctionContract : TriggerEvent()
+}
+@enduml

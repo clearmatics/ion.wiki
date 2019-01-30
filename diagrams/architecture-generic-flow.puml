@@ -1,0 +1,108 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Chain A"
+participant VA as "Validation Module"
+participant IA as "Ion Block Store Hub"
+participant FA as "Function Execution"
+end box
+
+actor AA as "Alice"
+
+box "Chain B"
+participant FB as "Function Trigger"
+participant SB as "State"
+end box
+
+
+== Register Chain B with Validation and Ion ==
+group Register Validation Chain
+    AA -> VA: registerChain(id, genesis)
+    group Check chain is not registered with Validation
+        VA -> VA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration rejected
+            VA -> VA: revert()
+        end group
+    end group
+
+    group Check contract exists at Ion address
+        VA -> VA: assert(isContract(ion.address))
+        group Failure: No contract found
+            VA -> VA: revert()
+        end group
+    end group
+
+    VA -> IA: addBlock(id, genesis)
+
+    group Check chain is not previously registered with Ion
+        IA -> IA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration rejected
+            IA -> IA: revert()
+        end group
+    end group
+
+    IA -> IA: m_blockhashes(id, genesis)==true
+
+    VA -> VA: m_blockheader(id, genesis).blockheight==0
+    VA -> VA: m_blockhashes(id, genesis)==true
+
+end group
+
+== Execute Trigger Function ==
+
+group Execute Trigger Function
+    FB -> FB: emit(functionTrigger)
+end
+
+== Submit Blocks to Validation ==
+
+AA -[#555555]->> : [get block and RLP encode]
+
+group Validate Block
+    AA -> VA: submitBlock(id, block)
+
+    group Failure: Block rejected
+        VA -> VA: revert()
+    end group
+
+    VA -> VA: revert()
+
+    VA -> VA: m_blockheader(id, genesis).blockheight==0
+    VA -> VA: m_blockhashes(id, genesis)==true
+
+    VA -> IA: addBlock(id, block)
+
+end group
+
+== Verify and Execute Function ==
+
+group Verify and Execute
+    AA -> FA: verifyAndExecute(id, blockHash, functionTrigger, path, tx, txNodes, receipt, receiptNodes, expectedAddr)
+    group Proof of Trie Roots
+        FA -> IA : CheckRootsProof(id, blockHash, txNodes, receiptNodes)
+        
+        group Failure: Patricia Trie Proof Fails
+        IA -> FA : revert()
+        end
+    end
+    group Proof of Transaction Roots
+        FA -> IA : CheckTxProof(id, blockHash, tx, txNodes, path)
+        
+        group Failure: Proof Failed
+        IA -> FA : revert()
+        end
+    end
+    group Proof of Receipt Roots
+        FA -> IA : CheckReceiptProof(id, blockHash, receipt, receiptNodes, path)
+        
+        group Failure: Proof failed
+        IA -> FA : revert()
+        end
+    end
+
+    FA -> FA: executeFunction()
+
+end
+@enduml

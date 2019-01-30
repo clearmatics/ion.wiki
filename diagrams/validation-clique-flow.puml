@@ -1,0 +1,71 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Chain A"
+participant VA as "Validation"
+participant IA as "Ion"
+end box
+
+actor AA as "Alice"
+
+box "Chain B"
+participant SB as "State"
+end box
+
+== Deploy Validation Module ==
+group Deploy Validation
+    AA -> VA: constructor(id, ion.address)
+    group Failure: No Ion Contract Found
+        VA -> VA: revert()
+    end
+end
+
+== Register Chain B to Ion ==
+group Register Validation Chain
+    AA -> VA: registerChain(id, genesis)
+    group Check chain is not registered with Validation
+    VA -> VA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration Rejected
+        VA -> VA : revert()
+        end
+    end
+
+    VA -> IA : addChain(id, genesis)
+
+    group Check chain is not registered with Ion
+    IA -> IA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration Rejected
+        IA -> IA : revert()
+        end
+    end
+    IA -> IA : m_blockhashes(id, genesis)==true
+
+    VA -> VA : m_blockheader(id, genesis).blockHeight=0
+    VA -> VA : m_blockhashes(id, genesis)==true
+
+end
+
+== Submit Blocks to Validation ==
+AA -[#555555]->> SB: [get block]
+group Validate Block
+    AA -> VA: submitBlock(id, rlpUnsignedBlock, rlpSignedBlock)
+    group Failure: Block Rejected
+    VA -> VA : revert()
+    end
+    group Failure: rlpSignedBlock!=rlpUnsignedBlock
+    VA -> VA : revert()
+    end
+    VA -> VA: recoverSignature(id, rlpUnsignedHeader[12], rlpUnsignedHeader)
+    group Failure: signature!=validator
+    VA -> VA : revert()
+    end
+    VA -> VA : m_blockhashes(id, block)==true
+    VA -> IA : addBlockHashToChain(block)
+    VA -> VA : addProposal(id, rlpSignedBlock[2])
+    VA -> VA : m_blockheader(id, block.hash)==block
+    VA -> IA : addBlockHeadeToChainr(block.hash, block.txRoot, block.receiptRoot)
+end
+
+@enduml

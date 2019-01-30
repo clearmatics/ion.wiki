@@ -1,0 +1,38 @@
+@startuml
+' http://plantuml.com/skinparam.html
+skinparam handwritten true
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
+
+title Ion Framework Overview
+
+package "BlockChain A" as BA <<Database>> {
+object "Modular Validation Contract" as VA
+object "Ion Hub Contract" as IH
+object "Continuous Execution - Event Consumption" as EC
+
+IH : BlockHeaderMap = [...]
+
+VA : RegisterChain(chainID)
+VA : BlockValidation(block)
+
+
+EC : VerifyEvent(blockHash, eventName)
+
+VA -down-> IH
+IH <-up- EC
+}
+
+
+note "Blocks are submited to Validation module\nafter chain is registered." as N2
+VA <.. N2
+N2 .. BB
+
+package "BlockChain B" as BB <<Database>> {
+
+object "Continuous Execution Contract - Event Trigger" as ET
+ET : TriggerEvent()
+}
+@enduml

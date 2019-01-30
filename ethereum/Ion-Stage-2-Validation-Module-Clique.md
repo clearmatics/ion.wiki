@@ -1,6 +1,9 @@
 # Validation Module Clique
 The Ion interoperability framework uses modular validation to allow interoperability with blockchains of any consensus protocol. For the Ion Stage 2 Phase 1 release a validation module implementation using Clique Proof of Authority was used. This document describes the design of that specific contract.
 
+A sequence diagram for the Clique Proof of Authority validation module is given below:
+[!PlantUML Model](./images/validation-clique-flow.png)
+
 #### Clique Validation Contract
 ```
 contract Validation {

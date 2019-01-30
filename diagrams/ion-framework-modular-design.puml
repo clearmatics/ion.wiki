@@ -1,0 +1,43 @@
+@startuml
+
+title Ion Layer Diagram
+
+package "Blockchain A" as BA <<Database>> {
+    object "Blockchain B Validation Contract" as VC
+    object "Blockchain C Validation Contract" as VI
+    object "Ion Hub Contract" as IA
+    object "Verification Contract" as EA
+
+    IA : BlockHeaderMap = [...]
+
+    VC : RegisterChain(chainID)
+    VC : submitBlock(chainID, block)
+
+    VI : RegisterChain(chainID)
+    VI : submitBlock(chainID, block)
+
+    VC -down-> IA
+    VI -down-> IA
+    IA <-up- EA
+}
+
+package "External Blockchain B" as BB <<Database>> {
+    object "State" as SB
+    object "Action Contract" as AB
+
+    AB -> SB
+
+}
+
+package "External Blockchain C" as BC <<Database>> {
+    object "State" as SC
+    object "Action Contract" as AC
+
+    SC <- AC
+
+}
+
+SB ..> VC
+SC ..> VI
+
+@enduml

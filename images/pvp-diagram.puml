@@ -1,0 +1,79 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+title IonLock PvP Sequence Diagram
+
+box "Chain A"
+participant SA as "State"
+participant TA as "Token α"
+participant IA as "IonLock A"
+end box
+
+actor Alice
+actor Bob
+
+box "Chain B"
+participant IB as "IonLock B"
+participant TB as "Token β"
+participant SB as "State"
+end box
+
+
+Alice -> IA: 1. initiateTrade(Bob, 5, 10, IonLockB.address, ref)
+IA -> IA: m_opened_trades[ref]==true
+IA -> IA: m_trades[ref]=={\n\tsend: Alice,\n\trecv: Bob,\n\tccyRecv: IonLockB.address,\n\tvalueSend: 5,\n\tvalueRecv: 10}
+
+SA --[#000000]>> SA: Block Mined
+Bob -> IA: 2. acceptTrade(Alice, 5, 10, IonLockB.address, ref)
+IA -> IA: m_accepted_trades[ref]==true
+
+SA --[#000000]>> SA: Block Mined
+== 3. SF I & II Fulfilled ==
+
+Alice -> TA : 4. transfer(5, IonLockA.address, ref)
+TA -> IA: tokenFallBack(5, ref)
+IA -> IA: emit IonTransfer(Alice, Bob, IonLockA.address, 5, 10)
+
+SA --[#000000]>> SA: Block Mined
+
+Alice<<--[#555555]>>SA : 5. GenerateProof(tx(transfer(5, IonLockA.address, ref)))
+
+Alice -> IB: 6. verifyDeposit(\n\tchainId,\n\tblockHash,\n\tcontractAddress,\n\tpath,\n\ttx,\n\ttxNodes,\n\treceipt,\n\treceiptNodes,\n\texpectedCpty[],\n\texpectedValues[],\n\texpectedRef)
+IB -> IB: m_opened_trades[ref]==true
+IB -> IB: m_accepted_trades[ref]==true
+IB -> IB: m_trades[ref]=={\n\tsend: Alice,\n\trecv: Bob,\n\tccyRecv: IonLockB.address,\n\tvalueSend: 5,\n\tvalueRecv: 10}
+SB --[#000000]>> SB: Block Mined
+
+group Alt: Payment Settles
+    Bob -> TB: 7. transfer(10, IonLockB.address, ref)
+    TB -> IB: tokenFallback(Bob, 10, ref)
+    IB -> IB: commitTrade(ref)
+    IB -> IB: emit IonTrade(Alice, Bob, IonLockA.address, 5, 10)
+    IB -> Alice: transfer(Alice, 10, ref)
+    SB --[#000000]>> SB: Block Mined
+
+
+    Bob<<--[#555555]>>SB : 8. GenerateProof(tx(commitTrade(ref)))
+    Bob -> IA: 9. verifyTrade(\n\tchainId,\n\tblockHash,\n\tcontractAddress,\n\tpath,\n\ttx,\n\ttxNodes,\n\treceipt,\n\treceiptNodes,\n\texpectedCpty[],\n\texpectedRef)
+    IA -> TA: transfer(5, Bob, ref)
+    SA --[#000000]>> SA: Block Mined
+    == 10. SF III Fulfilled ==
+end group
+
+group Alt: Alice Refunds
+    Alice -> IB: 11. commitTrade(ref)
+    IB -> IB: emit IonTrade(Bob, Alice, IonLockA.address, 5, 10)
+    IB -> Alice: transfer(Alice, 10, ref)
+    SB --[#000000]>> SB: Block Mined
+
+
+    Bob<<--[#555555]>>SB : 12. GenerateProof(tx(commitTrade(ref)))
+    Bob -> IA: 13. verifyTrade(\n\tchainId,\n\tblockHash,\n\tcontractAddress,\n\tpath,\n\ttx,\n\ttxNodes,\n\treceipt,\n\treceiptNodes,\n\texpectedCpty[],\n\texpectedRef)
+    IA -> TA: transfer(5, Alice, ref)
+    SA --[#000000]>> SA: Block Mined
+    == 14. Alice Refunded Sucessfully ==
+end group
+
+
+@enduml

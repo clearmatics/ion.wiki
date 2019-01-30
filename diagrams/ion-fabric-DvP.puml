@@ -1,0 +1,39 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "USC Network"
+participant SA as "State"
+participant FA as "Fabric Block Storage"
+participant IA as "Ion Hub"
+participant EA as "Settlement Token"
+end box
+
+actor AA as "Alice"
+actor BB as "Bob"
+
+box "Fabric Share Channel"
+participant CB as "Shares Chaincode"
+participant DB as "Local Ledger"
+end box
+
+== Pre-trade and Execution ==
+
+group Trade agreement is struck
+    AA -> CB : buy(IonCorp, 100, 100, ref)
+    DB --[#000000]>> DB : block ordered
+
+    BB -> CB : sell(IonCorp, 100, 100, ref)
+    DB --[#000000]>> DB : block ordered
+end group
+
+group Bob transfers share title to Alice
+    BB -> CB : transfer(IonCorp, 100, Alice, ref)
+    DB --[#000000]>> DB : block ordered
+end group
+
+== Trade is Settled ==
+
+
+@enduml
