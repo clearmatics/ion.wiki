@@ -1,12 +1,12 @@
 # Ion Stage 2 Phase 1 Specification
 The Ion Interoperability Framework provides a interface to perform interoperability across multiple turing-complete blockchains. Using the generalised framework specific use cases, such as atomic swaps, can be developed.
 
-For a general overview of the framework please see the [Ion Stage 2 architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture).
+For a general overview of the framework please see the [Ion Stage 2 architecture document](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture).
 
 The Ion Interoperability Framework contains three components:
-* [Ion Hub Contract](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification#ion-hub-contract)
-* [Ion Framework Contracts](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification#ion-framework-contracts)
-* [Modular Block Validation](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification#block-validation-module)
+* [Ion Hub Contract](https://github.com/clearmatics/ion/wiki/Ethereum-Specification#ion-hub-contract)
+* [Ion Framework Contracts](https://github.com/clearmatics/ion/wiki/Ethereum-Specification#ion-framework-contracts)
+* [Modular Block Validation](https://github.com/clearmatics/ion/wiki/Ethereum-Specification#block-validation-module)
  
 This specification defines the implementation of the above components for the Ion Stage 2: Phase 1 proof of concept.
 
@@ -516,7 +516,7 @@ With the specification, we can thus follow a guideline by which we can construct
 --------------------------------------------------------------------------------
 
 ## Block Validation Module
-As described in the previous sections and [Ion Stage 2 architecture document](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) Ion Stage 2 verifuies the state transitions of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. In the architecture proposed anyone wishing to prove a state transition blocks must be passed between chains by independent actors which then are verified and persisted.
+As described in the previous sections and [Ion Stage 2 architecture document](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture) Ion Stage 2 verifuies the state transitions of chain A on chain B and vice-versa. Communication of separate chains is not part of the EVM core consensus protocol, therefore when the state of A is passed to B it must be verified through other means. In the architecture proposed anyone wishing to prove a state transition blocks must be passed between chains by independent actors which then are verified and persisted.
 
 This presents two separate problems:
   1. Through what mechanism does chain A become aware of the state of chain B?

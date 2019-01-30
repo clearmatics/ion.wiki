@@ -3,8 +3,6 @@
 ## Ion
 [Overview]()
 
-[Architecture]
-
 
 ### Ethereum
 [Ethereum Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)

@@ -1,7 +1,7 @@
 # Ion Stage 2 Ethereum-Fabric Interoperability PoC
 The Ion Interoperability Framework is designed to be a platform agnostic protocol. As part of the continued development of the platform we have developed a proof of concept for Ion showcasing potential interoperability between Ethereum and Hyperledger Fabric networks.
 
-Previously in Ion Stage 2 Phase 1 we introduced the concept of [continuous execution](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture), where both chains were Ethereum based networks. As Hyperledger Fabric has a different network architecture to Ethereum the Ion framework has been extended to allow interoperability to occur between the two chains.
+Previously in Ion Stage 2 Phase 1 we introduced the concept of [continuous execution](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture), where both chains were Ethereum based networks. As Hyperledger Fabric has a different network architecture to Ethereum the Ion framework has been extended to allow interoperability to occur between the two chains.
 
 ## Hyperledger Fabric Overview
 Hyperledger Fabric is a distributed ledger platform designed principally for enterprise solutions. A Fabric network is formed of many peers grouped into organisations, who then create channels between subsets of the organisations. 
@@ -92,4 +92,4 @@ A generic flow of Ion Ethereum-Fabric interoperability is shown below.
 ![Ion Ethereum Fabric Framework](./images/ion-framework-fabric.png)
 
 #### Overview
-As in the generic [Ion Framework](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) 
+As in the generic [Ion Framework](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture) 

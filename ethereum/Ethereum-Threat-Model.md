@@ -45,7 +45,7 @@ The Ion framework sequence diagram shows the basic flow between interfaces durin
 
 ![PlantUML model](./images/architecture-generic-flow.png)
 
-For a more detailed description of the architecture and logic flow please see the Ion [architecture](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture) and [specification](https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification) documents. The generic sequence diagram clearly shows the key assets of the Ion framework which are detailed below.
+For a more detailed description of the architecture and logic flow please see the Ion [architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture) and [specification](https://github.com/clearmatics/ion/wiki/Ethereum-Specification) documents. The generic sequence diagram clearly shows the key assets of the Ion framework which are detailed below.
 
 As previously iterated the generic Ion framework threat model does not account for a malicious or incorrect instance of validation contract. Rather we assume that the blocks received by the Ion hub are validated appropriately.
 
@@ -167,5 +167,5 @@ A threat model for the generic Ion interoperability framework has been given, sh
 | **Mitigation** | Risk management of attacks |
 
 ## References
-[1]: https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Architecture
-[2]: https://github.com/clearmatics/ion/wiki/Ion-Stage-2-Specification
+[1]: https://github.com/clearmatics/ion/wiki/Ethereum-Architecture
+[2]: https://github.com/clearmatics/ion/wiki/Ethereum-Specification
