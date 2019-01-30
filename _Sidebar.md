@@ -7,22 +7,22 @@
 
 
 ### Ethereum
-[Ethereum Architecture](https://github.com/clearmatics/ion/wiki/ethereum/Ethereum-Architecture)
+[Ethereum Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)
 
-[Ethereum Specification](https://github.com/clearmatics/ion/wiki/ethereum/Ethereum-Specification)
+[Ethereum Specification](https://github.com/clearmatics/ion/wiki/Ethereum-Specification)
 
-[Ethereum Threat Model](https://github.com/clearmatics/ion/wiki/ethereum/Ethereum-Threat-Model)
+[Ethereum Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
 #### Implementations
 
-[Validation Module - Clique](https://github.com/clearmatics/ion/wiki/ethereum/Ethereum-Validation-Clique)
+[Validation Module - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation-Clique)
 
 ### Fabric
-[Fabric Architecture](https://github.com/clearmatics/ion/wiki/fabric/)
+[Fabric Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
 
-[Fabric Specification](https://github.com/clearmatics/ion/wiki/fabric/)
+[Fabric Specification](https://github.com/clearmatics/ion/wiki/)
 
-[Fabric Threat Model](https://github.com/clearmatics/ion/wiki/fabric/)
+[Fabric Threat Model](https://github.com/clearmatics/ion/wiki/)
 
 #### Implementations
 
