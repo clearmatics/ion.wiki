@@ -4,18 +4,23 @@
 [Overview]()
 
 
-### Ethereum
-[Ethereum Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)
+### Ethereum Integration
 
-[Ethereum Specification](https://github.com/clearmatics/ion/wiki/Ethereum-Specification)
+#### Ethereum
+* [Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)
+* [Specification](https://github.com/clearmatics/ion/wiki/Ethereum-Specification)
+* [Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
-[Ethereum Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
+#### Hyperledger Fabric
+* [Architecture]()
+* [Specification]()
+* [Threat Model]()
 
 #### Implementations
 
 [Validation Module - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation-Clique)
 
-### Fabric
+### Fabric Integration
 [Fabric Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
 
 [Fabric Specification](https://github.com/clearmatics/ion/wiki/)
