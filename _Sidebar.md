@@ -21,11 +21,11 @@
 * [Threat Model]()
 
 ### Fabric Integration
-[Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
 
-[Specification](https://github.com/clearmatics/ion/wiki/)
-
-[Threat Model](https://github.com/clearmatics/ion/wiki/)
+#### Ethereum
+* [Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
+* [Specification](https://github.com/clearmatics/ion/wiki/)
+* [Threat Model](https://github.com/clearmatics/ion/wiki/)
 
 #### Implementations
 
