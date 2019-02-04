@@ -104,7 +104,7 @@ Purpose: Checks whether the tries encode to the expected block header
 
 ## Validation
 
-Block validation is specific to each chain's consensus algorithm. Each should provide an implementation-specific level of finality for the appropriate needs. Our reference implementation is the Clique Proof-of-Authority consensus mechanism, [`Clique.sol`](https://github.com/clearmatics/ion/blob/fabric-compatibility/contracts/validation/Clique.
+Block validation is specific to each chain's consensus algorithm. Each should provide an implementation-specific level of finality for the appropriate needs. Our reference implementation is the Clique Proof-of-Authority consensus mechanism, [`Clique.sol`](https://github.com/clearmatics/ion/blob/fabric-compatibility/contracts/validation/Clique).
 
 Due to the wild variations each validation contract could manifest itself in depending on the data requirements for the finality level of the block submissions, the validation interface is less prescriptive and as such will only advise to the extent of the necessary functions and/or properties.
 
