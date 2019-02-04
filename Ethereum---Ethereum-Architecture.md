@@ -106,17 +106,17 @@ We have implemented a validation module based on the Clique Proof-of-Authority c
 
 
 ## Generic Flow
-A generic flow of cross-chain execution is described in the sequence diagram below:
-![PlantUML model](./images/architecture-generic-flow.png)
 
 ### Overview
-The above sequence diagram shows an example flow of the Ion Interoperability Framework where an event is emitted in a transaction on one chain that is then used as the conditional predicate upon which a secondary function is called on another chain in response.
+The following sequence diagrams shows an example flow of the Ion Interoperability Framework where an event is emitted in a transaction on one chain that is then used as the conditional predicate upon which a secondary function is called on another chain in response.
 
 This example is based on the Ion tutorial showing interoperation between Rinkeby testnet and another Ethereum chain using a very simple functional use-case smart contract.
 
 ### Setup
 
-There is a set up that is required that we do not show in the general usage flow.
+Below is a sequence diagram illustrating the deployment flow of the Ion stack.
+
+![Deployment](./images/architecture-generic-flow.png)
 
 #### Step 1. Deploy Ion to the receiving chain
 
@@ -128,30 +128,16 @@ There is a set up that is required that we do not show in the general usage flow
 
 ### Procedure
 
+![Generic flow](./images/architecture-deployment.png)
+
 #### Step 1. Emit event through tx
+Alice makes a function call that emits an event on Chain B. She intends to consume this event to execute another function on Chain A.
 
 #### Step 2. Submit Block to Validation
+Alice generates the encoded block via the CLI and submits it to Chain A. The block is then decoded and validated against the validation of the originating chain and stored once successful.
 
 #### Step 3. Generate proof of tx
+Alice generates a tx proof using the CLI of the transaction containing the event she is interested in.
 
 #### Step 4. Call verifyAndExecute providing proof of tx in block
-
-### Step 1. Register Chain B to Chain A Ion
-As Alice wishes to interoperate with chain B on chain A she must first register chain B with Ion hub. Registration of chains is performed through the Validation module specific to the consensus mechanism of chain B, so each specfic chain uses the relevant validation module. 
-
-Alice calls `registerChain()` which adds the chain to the Validation module and Ion contracts.
-
-The Ion module now persists the data of the first block of chain B, to which subsequent blocks can be appended.
-
-### Step 2. Execute Function Trigger
-Continuous execution requires the development of sibling contracts. One contract which emits an event on the chain of which the state is being propagated and the second which will consume this event.
-
-Alice wishes to consume the event created by the `emit()` however first this must be included in a block on chain B.
-
-### Step 3. Submit Blocks to Validation
-Propogation of state across chains occurs via the submission of blocks to a validation contract which are then validated as required by the consensus mechanism of the chain being interoperated with.
-
-Having executed the `emit()` function and seen it be included in block X Alice submits block X to the validation contract which would verify whether the block submitted met the requirements of that specific validation contract. If successfully validated the block is pushed to Ion and the validation contract persist any additional data required.
-
-### Step 4. Verify and Execute Function
-Finally Alice wishes to execute a function that consumes the `emit()` transaction events on chain B. Having submitted the block successfully Alice now collects the transaction and receipt Patricia trie proofs for the `emit()` transaction and submits this to the function `verifyAndExecute()` whcih executes triggers `executeFunction()` if all proofs pass successfully.
+Alice uses the proof generated in step 3 and submits it to a function call that checks the proof against the stored block. Once all checks have passed, it executes the contract function.
