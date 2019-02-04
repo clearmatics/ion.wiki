@@ -24,7 +24,7 @@
 
 #### Ethereum
 * [Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
-* [Specification](https://github.com/clearmatics/ion/wiki/)
+* [Specification](https://github.com/clearmatics/ion/wiki/Fabric-Specification)
 * [Threat Model](https://github.com/clearmatics/ion/wiki/)
 
 #### Implementations
