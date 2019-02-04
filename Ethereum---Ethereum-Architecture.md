@@ -119,12 +119,16 @@ Below is a sequence diagram illustrating the deployment flow of the Ion stack.
 ![Deployment](./images/architecture-generic-flow.png)
 
 #### Step 1. Deploy Ion to the receiving chain
+Deploy the Ion gateway contract to the chain that will be receiving blocks.
 
 #### Step 2. Deploy validation and storage contracts to the receiving chain
+Deploy the relevant validation contract and the storage contract to the receiving chain supplying with the deployed Ion address.
 
 #### Step 3. Register validation to Ion
+Register the validation contract to Ion to grant block submission access.
 
 #### Step 4. Register Chain B to Chain A
+Register the chain to be interoperated with.
 
 ### Procedure
 
