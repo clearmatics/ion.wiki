@@ -8,7 +8,7 @@
 
 #### Ethereum
 * [Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)
-* [Specification](../Ethereum---Ethereum-Specification)
+* [Specification](./Ethereum---Ethereum-Specification)
 * [Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
 ##### Implementations
