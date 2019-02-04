@@ -1,5 +1,3 @@
-# Ion Architecture
-
 ## Introduction
 
 As we move towards a universal model of blockchain interoperability, the core design of Ion revolves around continuous execution of functions across turing-complete blockchains. This component of interoperability focuses on the tying-together of two different Ethereum blockchains. This follows the general Ion architecture of:
