@@ -7,7 +7,7 @@
 ### Ethereum Integration
 
 #### Ethereum
-* [Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)
+* [Architecture](./Ethereum-to-Ethereum-Architecture)
 * [Specification](./Ethereum---Ethereum-Specification)
 * [Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
