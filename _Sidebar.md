@@ -8,7 +8,7 @@
 
 #### Ethereum
 * [Architecture](./Ethereum-to-Ethereum-Architecture)
-* [Specification](./Ethereum---Ethereum-Specification)
+* [Specification](./Ethereum-to-Ethereum-Specification)
 * [Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
 ##### Implementations
