@@ -16,8 +16,8 @@
 [Validation - Clique](https://github.com/clearmatics/ion/wiki/Ethereum-Validation---Clique-PoA)
 
 #### Hyperledger Fabric
-* [Architecture]()
-* [Specification]()
+* [Architecture](./Fabric-Architecture)
+* [Specification](./Fabric-Specification)
 * [Threat Model]()
 
 ### Fabric Integration
