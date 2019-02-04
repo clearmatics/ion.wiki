@@ -1,5 +1,3 @@
-# Ethereum - Ethereum Specification
-
 This document details the interface specification for Ethereum to Ethereum interoperability.
 
 * [Block Storage](#block-storage)
