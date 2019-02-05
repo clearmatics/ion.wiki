@@ -20,14 +20,6 @@
 * [Specification](./Fabric-Specification)
 * [Threat Model]()
 
-### Fabric Integration
-
-#### Ethereum
-* [Architecture](https://github.com/clearmatics/ion/wiki/Fabric-Architecture)
-* [Specification](https://github.com/clearmatics/ion/wiki/Fabric-Specification)
-* [Threat Model](https://github.com/clearmatics/ion/wiki/)
-
-#### Implementations
 
 
 ### Issues
