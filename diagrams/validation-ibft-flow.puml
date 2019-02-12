@@ -1,0 +1,75 @@
+@startuml
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+
+box "Chain A"
+participant SA as "Storage"
+participant VA as "Validation"
+participant IA as "Ion"
+end box
+
+actor AA as "Alice"
+
+box "IBFT Chain B"
+participant SB as "State"
+end box
+
+== Deploy Validation Module ==
+group Deploy Validation
+    AA -> VA: constructor(id, ion.address)
+    group Failure: No Ion Contract Found
+        VA -> VA: revert()
+    end
+end
+
+== Register IBFT Chain B to Ion ==
+group Register Validation Chain
+    AA -> VA: registerChain(id, validators, genesis, storage.address)
+    group Check chain is not registered with Validation
+    VA -> VA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration Rejected
+        VA -> VA : revert()
+        end
+    end
+
+    VA -> IA : addChain(id, genesis)
+
+    group Check chain is not registered with Ion
+    IA -> IA: assert(!m_blockhashes(id, genesis))
+        group Failure: Registration Rejected
+        IA -> IA : revert()
+        end
+    end
+    IA -> IA : m_blockhashes(id, genesis)==true
+
+    VA -> VA : m_blockheader(id, genesis).blockHeight=0
+    VA -> VA : m_blockheader(id, genesis).threshold=(2/3)*(validators.length)+1
+    VA -> VA : m_blockhashes(id, genesis)==true
+
+end
+
+== Submit Blocks to Validation ==
+AA -[#555555]->> SB: [get block]
+group Validate Block
+    AA -> VA: submitBlock(id, rlpUnsignedHeader, rlpSignedHeader, commitSeals, storage.addresss)
+    group Failure: Block Rejected
+    VA -> VA : revert()
+    end
+    group Failure: rlpSignedHeader!=rlpUnsignedHeader
+    VA -> VA : revert()
+    end
+    VA -> VA: checkSignature(id, rlpUnsignedHeader[12], keccak256(rlpUnsignedHeader), parentHash)
+    group Failure: signature!=validator
+    VA -> VA : revert()
+    end
+    VA -> VA: checkSeals(id, commitSeals, rlpSignedHeader, parentHash)
+    group Failure: validSeals.length<threshold
+    VA -> VA : revert()
+    end
+    VA -> VA : m_blockhashes(id, block)==true
+    VA -> IA : addValidators(id, rlpUnsignedHeader[12], keccak256(rlpUnsignedHeader), parentHash)
+    VA -> SA : storeBlock(id, hash, parentHash, txRootHash, \n\treceiptRootHash, block.number, rlpSignedHeader, storage.address)
+end
+
+@enduml

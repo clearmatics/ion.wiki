@@ -9,7 +9,7 @@ A sequence diagram for the Clique Proof of Authority validation module is given 
 The latest contract can be found [here](https://github.com/clearmatics/ion/blob/master/contracts/validation/Clique.sol).
 
 #### Clique Specific Properties
-The core functions and other properties are identical to those found in the generic validation module specifications - [see here](https://github.com/clearmatics/ion/wiki/Ethereum-Specification#block-validation-module). However to support the functionality of the Clique block validation a number of changes are made to the implementation of the validation module.
+The core functions and other properties are identical to those found in the generic validation module specifications - [see here](https://github.com/clearmatics/ion/wiki/Ethereum-to-Ethereum-Specification#validation). However to support the functionality of the Clique block validation a number of changes are made to the implementation of the validation module.
 
 ##### Properties
 

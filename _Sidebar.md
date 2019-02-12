@@ -31,7 +31,7 @@
 #### Implementations
 
 
-### Issues
+### Other
 [FAQ](https://github.com/clearmatics/ion/wiki/other/FAQ)
 
 [Contributing](https://github.com/clearmatics/ion/wiki/other/Contributing)
