@@ -43,9 +43,11 @@ Struct containing relevant fields for verification of block validity:
 Function: RegisterChain
 Purpose: Registers a new chain to the Ion contract, creating a specific connection between the validation contract and Ion hub contract.
 Arguments:
-    * id (bytes32 Unique id of another chain to interoperate with )
-    * validators (address[] Array containing the validators at the genesis block )
-    * genesisHash (bytes32 Hash of the genesis block for the chain being registered with Ion )
+    * id (bytes32: Unique id of another chain to interoperate with )
+    * validators (address[]: Array containing the validators at the genesis block )
+    * genesisHash (bytes32: Hash of the genesis block for the chain being registered with Ion )
+  * storageAddr (bytes32: the address of the storage contract for Ethereum network)
+
 ```
 
 ##### SubmitBlock
@@ -57,6 +59,7 @@ Arguments:
   * rlpUnsignedHeader (bytes: rlp encoded header without validator signatures )
   * rlpSignerHeader (bytes: rlp encoded signed block as defined by IBFT-Soma, including the validator signature )
   * commitSeals (bytes: rlp encoded signed block as defined by IBFT-Soma, including the validator signature )
+  * storageAddr (bytes32: the address of the storage contract for Ethereum network)
 ```
 Blocks should be submitted RLP encoded in the following ordering:
 ```
@@ -106,10 +109,6 @@ Submitted blocks should be rejected if:
 
 If a block is successfully validated two things should happen:
  * Block is appended to the state history of the foreign chain
-
-
-### Problems and Attacks
-Listed are a number of issues when using IBFT-Soma.
 
 #### Finality
 IBFT-Soma has deterministic finality, as blocks are rejected unless they contain sufficient commit seals.
