@@ -34,7 +34,7 @@ Struct containing relevant fields for persistance of Ethereum state transistions
 Struct containing relevant fields for verification of block validity:
 * Validators of next block
 * Mapping of validators to boolean
-* Commit seal threshold, (2/3) * N + 1, where N is the number of validators
+* Commit seal threshold, `(2/3) * N + 1`, where N is the number of validators
 
 #### Functions
 
