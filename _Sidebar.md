@@ -7,8 +7,8 @@
 ### Ethereum Integration
 
 #### Ethereum
-* [Architecture](https://github.com/clearmatics/ion/wiki/Ethereum-Architecture)
-* [Specification](https://github.com/clearmatics/ion/wiki/Ethereum-Specification)
+* [Architecture](./Ethereum-to-Ethereum-Architecture)
+* [Specification](./Ethereum-to-Ethereum-Specification)
 * [Threat Model](https://github.com/clearmatics/ion/wiki/Ethereum-Threat-Model)
 
 ##### Implementations
@@ -16,8 +16,8 @@
 [Validation - IBFT Soma](https://github.com/clearmatics/ion/wiki/Ethereum-Validation---IBFT-Soma)
 
 #### Hyperledger Fabric
-* [Architecture]()
-* [Specification]()
+* [Architecture](./Fabric-Architecture)
+* [Specification](./Fabric-Specification)
 * [Threat Model]()
 
 ### Hyperledger Fabric Integration
