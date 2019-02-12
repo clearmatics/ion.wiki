@@ -96,12 +96,22 @@ type IstanbulExtra struct {
 }
 ```
 
-In order to verify the proposal seal or the block creator the hash of the unsigned must be used as a preimage to perform the recovery of the signed public address. Thus the `rlpUnsignedHeader` contains the extra data field with `Seal` and `CommittedSeal` empty in the `IstanbulExtra` section of the field. Note the `IstanbulExtra` must simply be RLP encoded and appended as is to the 32 vanity bytes.
+Given a block requested from an IBFT-Soma network a number of modifications must be made to a block in order to perform validation. The contract requires the `rlpUnsignedHeader` and `rlpSignedHeader` in order to verify the proposal and committment seals.
 
-Similarly, to verify each commit seal the signed header must be passed. This time the extra data field must contain the proposal seal, in `Seal`, but remain empty in the `CommittedSeal` field. Note it is this hashed `rlpSignedHeader` from which the final block hash is derived.
+###### Proposal Seal Validation
+In order to verify the proposal seal of the block creator the hash of the unsigned must be used as a preimage to perform the recovery of the signed public address. Thus the `rlpUnsignedHeader` contains the extra data field with `Seal` and `CommittedSeal` empty in the `IstanbulExtra` section of the field.
+
+**Note:** the `IstanbulExtra` is simply be RLP encoded and appended to the 32 vanity bytes.
+
+###### Commit Seals Validation
+Similarly, to verify each commit seal the signed header must be passed. This is similar to the above other than the `Seal` is added to the `IstanbulExtra`. Howeverthe `CommittedSeal` field remains empty.
 
 To finalise a submitted block the `commitSeals` must be passed to the contract. This should be the RLP encoded bytes of the `CommittedSeal` field in the `IstanbulExtra` struct.
 
+**Note:** the `IstanbulExtra` is simply be RLP encoded and appended to the 32 vanity bytes.
+
+
+##### Block Acceptance
 Submitted blocks should be rejected if:
   * The proposal does not belong to a validator in the whitelist
   * The commit seals do not belong to a validator in the whitelist
