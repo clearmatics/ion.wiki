@@ -1,7 +1,7 @@
 # Ion Framework Threat Model
 This document details the threat model of the Ion Interoperability Framework. The threat model objective is to identify they key assets of the the framework and analyse the precautions required for the robust and secure function of the Ion framework and development of the continuous execution contracts.
 
-Prior to reading this document please take the time to read Ion framework documentation found at the Ion wiki - [Ion Stage 2 Architecture][1] and [Specification][2].
+Prior to reading this document please take the time to read Ion framework documentation found at the Ion wiki - [Ion Architecture][1] and [Specification][2].
 
 The threat model is compromised of 3 sections:
 
@@ -25,7 +25,7 @@ A number of off-chain tools are required to generate a number of Patricia trie p
 This threat model will only cover the in-scope components:
 
 * In Scope
-    * Ion hub contract
+    * Ion contract
     * Block validation module interface
     * Event trigger and consumption contract interfaces
 * Out of Scope
