@@ -1,7 +1,7 @@
 [Home Page](https://github.com/clearmatics/ion/wiki)
 
 ## Ion
-[Overview](https://github.com/clearmatics/ion/wiki/Ion-Overview)
+[Design](https://github.com/clearmatics/ion/wiki/Ion-Design)
 
 
 ### Ethereum Integration
