@@ -29,7 +29,13 @@ Crucially the data stored is also the data that will be leveraged by application
 
 ### State Validation
 
+As state transmission can be done arbitrarily from one system to another, there are no assumptions on how this data is sourced and submitted due to the abstraction of the protocol. Thus the ability to validate the state being submitted is paramount in ensuring the secure, trustless interaction between systems.
 
+The validation layer aims to replicate the verification of the result of a system's state transition finality mechanism. For distributed systems this will be their consensus mechanism. For other systems this could be an authority's signature. In any case, there must be a way to validate that the incoming data is correct and was truly a valid state transition on the source system.
+
+This layer ensures the validity and correctness of state, maintaining a reliable data source that can be used by the cross system applications.
+
+Importantly though, this layer is the ultimate teller of finality. Once data leaves this layer to be stored by the persistence layer it is usable by applications. This means that this layer should not propagate data that has not been deemed as final which can be problematic for probabilistic consensus mechanisms. This process is simpler for deterministic finality mechanisms. Note that the definition of finality can vary wildly depending on the networks being connected and requires deep understanding of the systems involved. The combination of these layers means that we can achieve trustless interoperability without assumptions on use case or network properties.
 
 ## Building your application
 
