@@ -37,6 +37,8 @@ This layer ensures the validity and correctness of state, maintaining a reliable
 
 Importantly though, this layer is the ultimate teller of finality. Once data leaves this layer to be stored by the persistence layer it is usable by applications. This means that this layer should not propagate data that has not been deemed as final which can be problematic for probabilistic consensus mechanisms. This process is simpler for deterministic finality mechanisms. Note that the definition of finality can vary wildly depending on the networks being connected and requires deep understanding of the systems involved. The combination of these layers means that we can achieve trustless interoperability without assumptions on use case or network properties.
 
+State will primarily be passed to this layer, be checked for validity and then passed on to the persistence layer. To navigate this layer as a state propagator you must understand how the validation layer accepts data and validates it in order to transmit data correctly between systems.
+
 ## Building your application
 
 Depending on the systems across which your application will bridge, you will require a specific interface. In this Wiki, we aim to list the specifications of all the implemented Ion interfaces across the systems that are supported. Using these specifications you can use them to access state as part of your application function.
