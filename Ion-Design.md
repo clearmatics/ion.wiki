@@ -14,12 +14,20 @@ Connecting disparate systems is hard. Doing so requires deep understanding of ea
 
 The complexities behind the individual system properties is what inhibits building applications or use-cases or innovating across different networks. In order to progress to a state where the meaningful interactions between chains is the focus we need to obfuscate the difficulties in bridging them. The Ion protocol aims to describe an architecture for a simple interface that encapsulates all the details and implication of connecting different systems to allow applications to be built upon.
 
-Protocol layers:
+Our two protocol layers:
 
 * State Persistence
 * State Validation
 
 ### State Persistence
+
+Disparate systems lie totally separate. In order to connect them there must be transmission of data from one to another. The state persistence layer handles the storage of data from one system on another.
+
+As both systems are independent their data is also written in differing formats/encoding. Stored state must also be intelligible by the destination system and thus translation of source system data to destination system data formats is essential.
+
+Crucially the data stored is also the data that will be leveraged by applications on the system to interact with the state from another. Thus this also becomes the interface through which application developers will access external state meaning the designing of this interface must be as minimal as possible.
+
+### State Validation
 
 
 
