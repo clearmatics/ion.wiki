@@ -1,6 +1,10 @@
 WIP
 
-Ion is designed to provide a simple library in the form of interfaces that can be use to build cross-system interacting applications. The aim of Ion is two-fold. Our high-level aim is to achieve generalised interoperability. Generalised interoperability is the ability to connect two systems and allow them to interact with each other as if they were one system. Facilitating such a connection is the design goal of Ion and achieving it without being opinionated on the target systems or the target use cases is the core of the Ion protocol. We abstract away the specifics and focus on the fundamental mechanisms via which a common language can be built.  Our second aim is to use this abstraction to obfuscate the complexities of the interoperability between two systems away from the developer allowing greater innovation of possible use cases to bridge a distributed ecosystem.
+Ion is designed to provide a simple library in the form of interfaces that can be use to build cross-system interacting applications. The aim of Ion is two-fold. 
+
+Our high-level aim is to achieve generalised interoperability. Generalised interoperability is the ability to connect two systems and allow them to interact with each other as if they were one system. Facilitating such a connection is the design goal of Ion and achieving it without being opinionated on the target systems or the target use cases is the core of the Ion protocol. We abstract away the specifics and focus on the fundamental mechanisms via which a common language can be built.  
+
+Our second aim is to use this abstraction to obfuscate the complexities of the interoperability between two systems away from the developer allowing greater innovation of possible use cases to bridge a distributed ecosystem. We see most of the value and motivation for Ion in the meaningful connection across separate siloed functional systems that would create more value and utility in a cross-functional ecosystem. Thus easing the development process of these applications is an important goal of Ion.
 
 The Ion protocol describes an architecture that separates the core of interoperability into two discrete layers. The implementation of this architecture in each instance of a required bilateral system interaction defines the interface that can be used to develop applications across the two systems.
 
