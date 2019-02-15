@@ -39,3 +39,8 @@ Importantly though, this layer is the ultimate teller of finality. Once data lea
 
 ## Building your application
 
+Depending on the systems across which your application will bridge, you will require a specific interface. In this Wiki, we aim to list the specifications of all the implemented Ion interfaces across the systems that are supported. Using these specifications you can use them to access state as part of your application function.
+
+Each interface will differ depending on how state is stored and accessed which will change how your application will leverage this.
+
+Understand first how you will use the state from another system, and then understand how the target system that you are building your application for will use it.
